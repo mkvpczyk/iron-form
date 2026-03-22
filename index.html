@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IRONFORM">
+<meta name="theme-color" content="#0d0508">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>IRONFORM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0508;--bg2:#120709;--bg3:#1e0a12;--surface:#240c16;--surface2:#2c1020;
+  --border:#3a1525;--border2:#4a1e30;
+  --accent:#c49b50;--accent-dim:rgba(196,155,80,.12);
+  --red:#ff4d4d;--red-dim:rgba(255,77,77,.12);
+  --teal:#c49b50;--teal-dim:rgba(196,155,80,.1);
+  --purple:#b47dff;--purple-dim:rgba(180,125,255,.1);
+  --orange:#d4823a;--orange-dim:rgba(212,130,58,.1);
+  --text:#f0e6d3;--text2:rgba(196,155,80,.6);--text3:rgba(196,155,80,.2);
+  --r:14px;--r-sm:10px;--r-xs:7px;
+  --fd:'Cormorant Garamond',Georgia,serif;--fb:'DM Sans',sans-serif;--fm:'Space Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+html,body{height:100%;width:100%;background:var(--bg);color:var(--text);font-family:var(--fb);overflow:hidden;position:fixed}
+.screen{display:none;flex-direction:column;height:100dvh;overflow:hidden;position:relative}
+.screen.active{display:flex}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:10px 20px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:var(--accent);color:var(--accent)}
+#toast.err{border-color:var(--red);color:var(--red)}
+
+/* ── BOTTOM NAV ── */
+.bnav{display:flex;justify-content:space-around;padding:8px 0 max(20px,env(safe-area-inset-bottom));background:rgba(10,10,10,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--border);flex-shrink:0;position:relative;z-index:50}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 16px;color:var(--text3);font-size:9px;text-transform:uppercase;letter-spacing:1.5px;font-family:var(--fm);transition:color .2s;border:none;background:none;flex:1}
+.ni.on{color:var(--accent)}.ni-ic{display:flex;align-items:center;justify-content:center;width:22px;height:22px}
+
+/* ── INPUTS ── */
+.inp{background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:14px 16px;font-size:15px;font-family:var(--fb);color:var(--text);width:100%;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--accent)}
+.inp::placeholder{color:var(--text3)}
+select.inp{-webkit-appearance:none;appearance:none}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-family:var(--fd);letter-spacing:2px;border-radius:var(--r-sm);transition:transform .12s,opacity .12s;padding:0 24px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#000;font-size:20px;height:52px;width:100%}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border2);font-size:16px;height:44px}
+.btn-ghost{background:transparent;color:var(--text2);font-size:14px;height:40px;font-family:var(--fb);letter-spacing:0}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,77,77,.25);font-size:16px;height:44px}
+.btn-sm{font-size:14px;height:38px;padding:0 16px;border-radius:var(--r-xs)}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:16px}
+.card-accent{background:linear-gradient(135deg,rgba(232,255,61,.08),rgba(232,255,61,.03));border-color:rgba(232,255,61,.2)}
+
+/* ── LABELS ── */
+.label{font-family:var(--fm);font-size:9px;letter-spacing:3px;color:var(--text3);text-transform:uppercase}
+.chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:5px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.chip-y{background:var(--accent-dim);color:var(--accent)}
+.chip-r{background:var(--red-dim);color:var(--red)}
+.chip-t{background:var(--teal-dim);color:var(--teal)}
+.chip-p{background:var(--purple-dim);color:var(--purple)}
+.chip-o{background:var(--orange-dim);color:var(--orange)}
+
+/* ── AVATAR ── */
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;font-family:var(--fd);letter-spacing:1px}
+
+/* ══════════════════════════════════════
+   AUTH SCREENS
+══════════════════════════════════════ */
+#auth{background:var(--bg);align-items:center;justify-content:flex-end;position:relative;overflow:hidden}
+.auth-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.auth-glow{position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(232,255,61,.07) 0%,transparent 70%);top:-100px;left:-100px}
+.auth-bars{position:absolute;bottom:0;left:0;right:0;height:45%;display:flex;gap:3px;align-items:flex-end;padding:0 20px;opacity:.15}
+.auth-bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
+.auth-content{position:relative;z-index:1;width:100%;padding:0 24px 40px;display:flex;flex-direction:column;gap:0}
+.auth-logo{font-family:var(--fd);font-size:72px;letter-spacing:8px;color:var(--accent);line-height:1;text-shadow:0 0 60px rgba(232,255,61,.25)}
+.auth-sub{font-family:var(--fm);font-size:10px;letter-spacing:4px;color:var(--text2);text-transform:uppercase;margin-top:4px;margin-bottom:48px}
+.auth-tabs{display:flex;gap:0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:4px;margin-bottom:20px}
+.auth-tab{flex:1;padding:10px;text-align:center;border-radius:var(--r-xs);cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .2s}
+.auth-tab.on{background:var(--accent);color:#000;font-weight:600}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-panel{display:none}.auth-panel.on{display:flex;flex-direction:column;gap:12px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:4px 0}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border2)}
+.auth-divider span{font-size:12px;color:var(--text3)}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:13px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text2);transition:border-color .2s}
+.social-btn:active{transform:scale(.98)}
+
+/* ══════════════════════════════════════
+   ONBOARDING
+══════════════════════════════════════ */
+#onboarding{background:var(--bg)}
+.ob-header{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.ob-step-dots{display:flex;gap:6px}
+.ob-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:all .3s}
+.ob-dot.on{background:var(--accent);width:20px;border-radius:3px}
+.ob-body{flex:1;overflow-y:auto;padding:24px 24px 0}
+.ob-title{font-family:var(--fd);font-size:38px;letter-spacing:1px;line-height:1.1;margin-bottom:8px}
+.ob-title span{color:var(--accent)}
+.ob-desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:28px}
+.ob-options{display:flex;flex-direction:column;gap:10px}
+.ob-option{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r-sm);cursor:pointer;transition:all .2s}
+.ob-option.sel{border-color:var(--accent);background:var(--accent-dim)}
+.ob-option-ic{font-size:24px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border-radius:10px;flex-shrink:0}
+.ob-option.sel .ob-option-ic{background:rgba(232,255,61,.15)}
+.ob-option-txt{flex:1}.ob-option-txt h4{font-size:15px;font-weight:600}.ob-option-txt p{font-size:12px;color:var(--text2);margin-top:2px}
+.ob-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border2);transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.ob-option.sel .ob-check{background:var(--accent);border-color:var(--accent);color:#000}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-grid-item{padding:16px 12px;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r-sm);cursor:pointer;text-align:center;transition:all .2s}
+.ob-grid-item.sel{border-color:var(--accent);background:var(--accent-dim)}
+.ob-grid-item .ic{font-size:28px;margin-bottom:6px}
+.ob-grid-item h4{font-size:13px;font-weight:600}
+.ob-grid-item p{font-size:11px;color:var(--text2);margin-top:2px}
+.ob-footer{padding:16px 24px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.ob-slider-wrap{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:16px}
+.ob-slider-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ob-slider-val{font-family:var(--fd);font-size:28px;color:var(--accent)}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--border2);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:var(--accent);border-radius:50%;cursor:pointer;border:3px solid var(--bg)}
+
+/* ══════════════════════════════════════
+   HOME
+══════════════════════════════════════ */
+#home{background:var(--bg)}
+.home-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0}
+.home-logo{font-family:var(--fd);font-size:26px;letter-spacing:4px;color:var(--accent)}
+.home-avatar-btn{display:flex;align-items:center;gap:10px;cursor:pointer;background:var(--surface);border:1px solid var(--border2);border-radius:30px;padding:5px 12px 5px 5px}
+.home-avatar-btn .avatar{width:32px;height:32px;font-size:14px}
+.home-avatar-btn span{font-size:13px;font-weight:500;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{padding:16px 20px 0}
+.hero-greeting{font-size:12px;color:var(--text2);font-family:var(--fm);letter-spacing:2px;text-transform:uppercase}
+.hero-title{font-family:var(--fd);font-size:40px;letter-spacing:1px;line-height:1.05;margin-top:4px}
+.hero-title span{color:var(--accent)}
+.hero-stats{display:flex;gap:10px;margin-top:16px}
+.hstat{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:12px;text-align:center}
+.hstat-n{font-family:var(--fd);font-size:28px;color:var(--accent)}
+.hstat-l{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.today-card{margin:16px 20px 0;background:linear-gradient(135deg,#6b1a2b 0%,#8b2a3a 100%);border-radius:var(--r);padding:16px 20px;cursor:pointer;position:relative;overflow:hidden}
+.today-card::after{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:rgba(255,255,255,.1);border-radius:50%}
+.today-badge{font-size:10px;font-weight:700;letter-spacing:2px;color:rgba(0,0,0,.5);text-transform:uppercase;margin-bottom:6px}
+.today-title{font-family:var(--fd);font-size:26px;letter-spacing:1px;color:#000}
+.today-meta{font-size:12px;color:rgba(0,0,0,.6);margin-top:4px;font-weight:500}
+.today-ex-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.today-pill{background:rgba(0,0,0,.15);color:#000;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin:20px 0 10px}
+.section-head .label{margin:0}
+.see-all{font-size:12px;color:var(--accent);cursor:pointer;font-weight:500}
+.cats-row{display:flex;gap:8px;padding:0 20px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.cats-row::-webkit-scrollbar{display:none}
+.cat-pill{flex-shrink:0;padding:8px 16px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);transition:all .2s;white-space:nowrap}
+.cat-pill.on{background:var(--accent);border-color:var(--accent);color:#000;font-weight:600}
+.search-wrap{padding:0 20px;margin-bottom:12px}
+.search-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:11px 14px;display:flex;align-items:center;gap:10px}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:var(--fb);font-size:14px;flex:1}
+.search-box input::placeholder{color:var(--text3)}
+.ex-list{padding:0 20px 12px;display:flex;flex-direction:column;gap:8px}
+.ex-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:13px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .15s;position:relative;overflow:hidden}
+.ex-card:active{background:var(--bg3)}
+.ex-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:0;transition:opacity .15s}
+.ex-card:active::before{opacity:1}
+.ex-em{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border-radius:9px;flex-shrink:0;border:1px solid var(--border2)}.ex-em svg{width:22px;height:22px}
+.ex-info{flex:1;min-width:0}
+.ex-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-meta{display:flex;align-items:center;gap:6px;margin-top:3px}
+.diff-dots{display:flex;gap:2px}
+.dd{width:5px;height:5px;border-radius:50%}
+.dd.on{background:var(--accent)}.dd.off{background:var(--border2)}
+.ex-arrow{color:var(--text3);font-size:16px;flex-shrink:0}
+.fav-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;transition:color .2s;flex-shrink:0}
+.fav-btn.on{color:var(--red)}
+
+/* ══════════════════════════════════════
+   EXERCISE DETAIL
+══════════════════════════════════════ */
+#ex-detail{background:var(--bg)}
+.detail-header{padding:16px 20px 0;display:flex;align-items:center;gap:12px}
+.back-btn{width:38px;height:38px;border-radius:10px;background:var(--surface);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:var(--text);flex-shrink:0}
+.detail-ttl{flex:1}
+.detail-cat{font-size:10px;letter-spacing:3px;color:var(--text2);text-transform:uppercase;font-family:var(--fm)}
+.detail-name{font-family:var(--fd);font-size:24px;letter-spacing:1px;line-height:1.1}
+.ex-hero{margin:14px 20px;height:170px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:72px;position:relative;overflow:hidden}
+.ex-hero::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(232,255,61,.06),transparent 60%)}
+.det-stats{display:flex;gap:8px;padding:0 20px;margin-bottom:14px}
+.ds{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:10px;text-align:center}
+.ds-n{font-family:var(--fd);font-size:22px;color:var(--accent)}.ds-l{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.det-tabs{display:flex;gap:4px;padding:0 20px;margin-bottom:14px}
+.dtab{flex:1;padding:9px;text-align:center;border-radius:var(--r-sm);cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);background:var(--surface);border:1px solid var(--border2);transition:all .2s}
+.dtab.on{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
+.tab-body{padding:0 20px;display:none}.tab-body.on{display:block}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step-n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:2px}
+.step-t{font-size:14px;line-height:1.6;color:var(--text2)}
+.muscles{display:flex;flex-wrap:wrap;gap:8px}
+.mc{padding:6px 12px;border-radius:7px;background:var(--bg3);border:1px solid var(--border2);font-size:13px}
+.mc.primary{border-color:var(--accent);color:var(--accent)}
+.tips{display:flex;flex-direction:column;gap:8px}
+.tip{display:flex;gap:10px;align-items:flex-start;background:var(--bg3);border-radius:10px;padding:11px}
+.tip-ic{font-size:16px;flex-shrink:0}.tip-t{font-size:13px;line-height:1.5;color:var(--text2)}
+.log-form{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:16px;margin-bottom:12px}
+.log-row{display:flex;gap:8px;margin-bottom:10px}
+.log-inp-wrap{flex:1;display:flex;flex-direction:column;gap:4px}
+.log-lbl{font-size:11px;color:var(--text2);font-weight:500}
+.log-inp{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-xs);padding:10px 12px;font-size:16px;font-family:var(--fb);color:var(--text);width:100%;outline:none;text-align:center;transition:border-color .2s}
+.log-inp:focus{border-color:var(--accent)}
+.log-hist{margin-top:8px}
+.log-hist-title{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:8px}
+.log-entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.log-entry:last-child{border-bottom:none}
+.log-entry-d{font-size:12px;color:var(--text2)}.log-entry-v{font-size:13px;font-weight:600}
+.start-btn{margin:16px 20px max(80px,calc(60px + env(safe-area-inset-bottom)));background:var(--accent);color:#000;border:none;width:calc(100% - 40px);padding:17px;border-radius:var(--r);font-family:var(--fd);font-size:21px;letter-spacing:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 20px rgba(232,255,61,.2);transition:transform .12s}
+.start-btn:active{transform:scale(.98)}
+
+/* ══════════════════════════════════════
+   CAMERA / AI
+══════════════════════════════════════ */
+#cam-screen{background:#000;position:relative}
+#vid{width:100%;height:100dvh;object-fit:cover;display:block;transform:scaleX(-1)}
+#pose-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cam-overlay{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none}
+.cam-top{padding:max(48px,env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,rgba(0,0,0,.75),transparent);pointer-events:all}
+.cam-back{width:40px;height:40px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:#fff}
+.cam-ex{font-family:var(--fd);font-size:20px;letter-spacing:2px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);max-width:55vw;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam-rec{display:flex;align-items:center;gap:5px;background:rgba(255,77,77,.2);backdrop-filter:blur(10px);border:1px solid rgba(255,77,77,.35);border-radius:7px;padding:6px 10px;font-size:11px;font-weight:600;color:#ff4d4d;font-family:var(--fm);cursor:pointer;pointer-events:all}
+.rec-dot{width:6px;height:6px;border-radius:50%;background:#ff4d4d;animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.cam-bottom{margin-top:auto;padding:14px 18px max(30px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.85),transparent);pointer-events:all}
+.score-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.score-ring{position:relative;width:68px;height:68px;flex-shrink:0}
+.score-ring svg{transform:rotate(-90deg)}
+.sr-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:5}
+.sr-fill{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-dasharray:201;stroke-dashoffset:201;transition:stroke-dashoffset .6s ease,stroke .3s}
+.score-val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--fd);font-size:19px;color:#fff;line-height:1}
+.score-val small{font-size:8px;color:rgba(255,255,255,.4);font-family:var(--fm);margin-top:1px}
+.fb-area .fb-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);font-family:var(--fm);margin-bottom:3px}
+.fb-text{font-size:14px;font-weight:600;color:#fff;line-height:1.4}
+.fb-text.good{color:var(--accent)}.fb-text.warn{color:var(--orange)}.fb-text.err{color:var(--red)}
+.issue-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.iss{padding:3px 9px;border-radius:5px;font-size:10px;font-weight:600;background:rgba(255,149,0,.18);color:var(--orange);border:1px solid rgba(255,149,0,.25)}
+.rep-bar{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.07);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-sm);padding:12px 16px}
+.rep-item{text-align:center;flex:1}.rep-n{font-family:var(--fd);font-size:34px;color:#fff}.rep-l{font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1px;font-family:var(--fm)}
+.rep-div{width:1px;height:36px;background:rgba(255,255,255,.1)}
+.pause-btn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;color:#fff;flex-shrink:0}
+.cam-perm{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px;text-align:center;z-index:100}
+.cam-perm .ic{font-size:60px}.cam-perm h2{font-family:var(--fd);font-size:28px;color:#fff;letter-spacing:2px}
+.cam-perm p{font-size:14px;color:rgba(255,255,255,.5);line-height:1.7}
+.loading-dots{display:flex;gap:5px;margin-top:8px}
+.ld{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:ldp 1.4s ease-in-out infinite}
+.ld:nth-child(2){animation-delay:.2s}.ld:nth-child(3){animation-delay:.4s}
+@keyframes ldp{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+.scan-lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none}
+
+/* ══════════════════════════════════════
+   PLANS (PROGRAMS)
+══════════════════════════════════════ */
+#plans{background:var(--bg)}
+.prog-header{padding:20px 20px 16px}
+.prog-header h1{font-family:var(--fd);font-size:36px;letter-spacing:2px}
+.prog-card{margin:0 20px 12px;border-radius:var(--r);padding:18px 20px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s}
+.prog-card:active{transform:scale(.98)}
+.pc1{background:linear-gradient(135deg,#1a2a0a,#2a3d10);border:1px solid rgba(232,255,61,.2)}
+.pc2{background:linear-gradient(135deg,#1a0a0a,#3d1010);border:1px solid rgba(255,77,77,.2)}
+.pc3{background:linear-gradient(135deg,#0a1a1a,#103d3d);border:1px solid rgba(61,255,216,.2)}
+.pc4{background:linear-gradient(135deg,#180a2a,#2a1040);border:1px solid rgba(180,125,255,.2)}
+.prog-week{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text2);font-family:var(--fm);margin-bottom:6px}
+.prog-name{font-family:var(--fd);font-size:26px;letter-spacing:2px}
+.prog-meta{font-size:12px;color:var(--text2);margin-top:4px}
+.prog-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.prog-tag{padding:3px 10px;border-radius:5px;font-size:11px;font-weight:600;background:rgba(255,255,255,.08)}
+.prog-arrow{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:22px;color:rgba(255,255,255,.2)}
+.today-plan{margin:0 20px 12px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:16px}
+.today-plan h3{font-family:var(--fd);font-size:20px;letter-spacing:1px;margin-bottom:12px}
+.plan-ex{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.plan-ex:last-child{border-bottom:none}
+.plan-ex-done{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .2s;flex-shrink:0}
+.plan-ex-done.done{background:var(--accent);border-color:var(--accent);color:#000}
+.plan-ex-name{flex:1;font-size:13px;font-weight:500}
+.plan-ex-meta{font-size:11px;color:var(--text2)}
+
+/* ══════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════ */
+#progress{background:var(--bg)}
+.prog-section{padding:0 20px 16px}
+.chart-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:16px;margin:0 20px 14px}
+.chart-title{font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;font-family:var(--fm);margin-bottom:14px}
+.chart-bars{display:flex;gap:6px;align-items:flex-end;height:80px}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar{width:100%;border-radius:3px 3px 0 0;background:var(--border2);min-height:4px;transition:height .6s ease}
+.chart-bar.hi{background:var(--accent)}
+.chart-day{font-size:9px;color:var(--text3);font-family:var(--fm);text-transform:uppercase}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 16px}
+.sg{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:14px}
+.sg-n{font-family:var(--fd);font-size:34px}.sg-y{color:var(--accent)}.sg-r{color:var(--red)}.sg-t{color:var(--teal)}.sg-p{color:var(--purple)}
+.sg-l{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.pb-list{padding:0 20px 80px}
+.pb-item{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}
+.pb-item:last-child{border-bottom:none}
+.pb-name{font-size:14px;font-weight:500}.pb-val{font-family:var(--fd);font-size:22px;color:var(--accent)}
+
+/* ══════════════════════════════════════
+   PROFILE
+══════════════════════════════════════ */
+#profile-screen{background:var(--bg)}
+.profile-hero{padding:20px 20px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.profile-av{width:80px;height:80px;border-radius:50%;border:3px solid var(--accent);font-family:var(--fd);font-size:32px;display:flex;align-items:center;justify-content:center}
+.profile-name{font-family:var(--fd);font-size:28px;letter-spacing:2px}
+.profile-handle{font-size:13px;color:var(--text2);font-family:var(--fm)}
+.profile-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.profile-stats{display:flex;gap:16px;margin-top:8px;padding:14px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);width:100%}
+.pst{flex:1;text-align:center}
+.pst-n{font-family:var(--fd);font-size:26px;color:var(--accent)}.pst-l{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.pst-div{width:1px;background:var(--border2)}
+.settings-section{padding:0 20px;margin-top:16px}
+.settings-section h3{font-size:11px;color:var(--text2);letter-spacing:3px;text-transform:uppercase;font-family:var(--fm);margin-bottom:10px;padding-left:2px}
+.setting-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);margin-bottom:8px;cursor:pointer}
+.setting-item:active{background:var(--bg3)}
+.si-left{display:flex;align-items:center;gap:12px}
+.si-ic{font-size:20px;width:36px;height:36px;background:var(--bg3);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.si-txt h4{font-size:14px;font-weight:500}.si-txt p{font-size:12px;color:var(--text2);margin-top:1px}
+.si-right{color:var(--text3);font-size:16px}
+.toggle-wrap{display:flex;align-items:center}
+.toggle{position:relative;width:44px;height:24px;background:var(--border2);border-radius:12px;cursor:pointer;transition:background .2s}
+.toggle.on{background:var(--accent)}
+.toggle-knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#000;transition:transform .2s}
+.toggle.on .toggle-knob{transform:translateX(20px);background:#000}
+.logout-wrap{padding:16px 20px max(80px,calc(60px + env(safe-area-inset-bottom)))}
+
+/* ══════════════════════════════════════
+   EDIT PROFILE SHEET
+══════════════════════════════════════ */
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:flex-end}
+.sheet-overlay.show{display:flex}
+.sheet{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-height:85dvh;overflow-y:auto;padding:20px 24px max(32px,env(safe-area-inset-bottom));animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px}
+.sheet h2{font-family:var(--fd);font-size:26px;letter-spacing:2px;margin-bottom:20px}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-group label{font-size:12px;color:var(--text2);font-weight:500}
+.color-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:4px}
+.color-opt{width:100%;aspect-ratio:1;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border-color .2s}
+.color-opt.sel{border-color:#fff}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- ════════════════ AUTH ════════════════ -->
+<div id="auth" class="screen active">
+  <div class="auth-bg">
+    <div class="auth-glow"></div>
+    <div class="auth-bars" id="auth-bars"></div>
+  </div>
+  <div class="auth-content">
+    <div class="auth-logo">IRONFORM</div>
+    <div class="auth-sub">AI-Powered Gym Coach</div>
+    <div class="auth-tabs">
+      <div class="auth-tab on" onclick="authTab('login')">Logowanie</div>
+      <div class="auth-tab" onclick="authTab('register')">Rejestracja</div>
+    </div>
+    <div id="panel-login" class="auth-panel on">
+      <input class="inp" id="l-email" type="email" placeholder="Email" autocomplete="email">
+      <input class="inp" id="l-pass" type="password" placeholder="Hasło" autocomplete="current-password">
+      <button class="btn btn-primary" onclick="doLogin()" style="margin-top:4px">ZALOGUJ SIĘ</button>
+      <button class="btn btn-ghost" onclick="doForgotPassword()">Zapomniałem hasła →</button>
+      <button class="btn btn-ghost" onclick="demoLogin()">Wypróbuj bez konta →</button>
+    </div>
+    <div id="panel-register" class="auth-panel">
+      <input class="inp" id="r-name" type="text" placeholder="Twoje imię" autocomplete="given-name">
+      <input class="inp" id="r-email" type="email" placeholder="Email" autocomplete="email">
+      <input class="inp" id="r-pass" type="password" placeholder="Hasło (min. 6 znaków)" autocomplete="new-password">
+      <input class="inp" id="r-pass2" type="password" placeholder="Powtórz hasło" autocomplete="new-password">
+      <button class="btn btn-primary" onclick="doRegister()" style="margin-top:4px">UTWÓRZ KONTO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ ONBOARDING ════════════════ -->
+<div id="onboarding" class="screen">
+  <div class="ob-header">
+    <button class="btn btn-ghost btn-sm" onclick="skipOnboarding()">Pomiń</button>
+    <div class="ob-step-dots" id="ob-dots"></div>
+    <div style="width:60px"></div>
+  </div>
+  <div class="ob-body scroll" id="ob-body"></div>
+  <div class="ob-footer">
+    <button class="btn btn-primary" id="ob-next-btn" onclick="obNext()">DALEJ</button>
+    <div id="ob-step-label" class="label" style="text-align:center"></div>
+  </div>
+</div>
+
+<!-- ════════════════ HOME ════════════════ -->
+<div id="home" class="screen">
+  <div class="scroll" style="padding-bottom:4px">
+    <div class="home-header">
+      <div class="home-logo">IRONFORM</div>
+      <div class="home-avatar-btn" onclick="goTo('profile-screen')">
+        <div class="avatar" id="home-av" style="background:#6b1a2b;color:#c49b50">IF</div>
+        <span id="home-name">Atleta</span>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="hero-greeting" id="greeting">Dzień dobry</div>
+      <div class="hero-title" id="hero-title">Gotowy na<br><span>trening?</span></div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-n" id="hs-streak">0</div><div class="hstat-l">Dni z rzędu</div></div>
+        <div class="hstat"><div class="hstat-n" id="hs-total">0</div><div class="hstat-l">Treningi</div></div>
+        <div class="hstat"><div class="hstat-n" id="hs-score">—</div><div class="hstat-l">Śr. forma AI</div></div>
+      </div>
+    </div>
+    <div class="today-card" onclick="goToTodayPlan()">
+      <div class="today-badge">📅 Dzisiejszy plan</div>
+      <div class="today-title" id="today-plan-name">DZIEŃ WOLNY</div>
+      <div class="today-meta" id="today-plan-meta">Odpoczynek lub stretching</div>
+      <div class="today-ex-pills" id="today-pills"></div>
+    </div>
+    <div class="section-head"><div class="label">Kategorie</div></div>
+    <div class="cats-row" id="cats-row"></div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span style="color:var(--text3);font-size:15px">🔍</span>
+        <input type="text" id="search-inp" placeholder="Szukaj ćwiczenia…" oninput="searchEx(this.value)">
+      </div>
+    </div>
+    <div class="section-head"><div class="label">Ćwiczenia</div></div>
+    <div class="ex-list" id="ex-list"></div>
+  </div>
+  <nav class="bnav">
+    <button class="ni on" onclick="navTo('home',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>Główna</button>
+    <button class="ni" onclick="navTo('plans',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Plany</button>
+    <button class="ni" onclick="navTo('progress',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>Postępy</button>
+    <button class="ni" onclick="navTo('profile-screen',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profil</button>
+  </nav>
+</div>
+
+<!-- ════════════════ EX DETAIL ════════════════ -->
+<div id="ex-detail" class="screen">
+  <div class="scroll" style="padding-bottom:4px">
+    <div class="detail-header">
+      <div class="back-btn" onclick="goBack()">←</div>
+      <div class="detail-ttl">
+        <div class="detail-cat" id="det-cat"></div>
+        <div class="detail-name" id="det-name"></div>
+      </div>
+      <button class="fav-btn" id="fav-btn" onclick="toggleFav()" style="font-size:22px">♡</button>
+    </div>
+    <div class="ex-hero" id="det-emoji"></div>
+    <div class="det-stats">
+      <div class="ds"><div class="ds-n" id="det-sets">4</div><div class="ds-l">Serie</div></div>
+      <div class="ds"><div class="ds-n" id="det-reps">12</div><div class="ds-l">Powt.</div></div>
+      <div class="ds"><div class="ds-n" id="det-rest">60s</div><div class="ds-l">Przerwa</div></div>
+      <div class="ds"><div class="ds-n" id="det-pb">—</div><div class="ds-l">Rekord</div></div>
+    </div>
+    <div class="det-tabs">
+      <div class="dtab on" onclick="detTab('steps',this)">Kroki</div>
+      <div class="dtab" onclick="detTab('muscles',this)">Mięśnie</div>
+      <div class="dtab" onclick="detTab('tips',this)">Wskazówki</div>
+      <div class="dtab" onclick="detTab('log',this)">Dziennik</div>
+    </div>
+    <div class="tab-body on" id="tab-steps"><div class="steps" id="steps-list"></div></div>
+    <div class="tab-body" id="tab-muscles"><div class="muscles" id="muscles-list"></div></div>
+    <div class="tab-body" id="tab-tips"><div class="tips" id="tips-list"></div></div>
+    <div class="tab-body" id="tab-log">
+      <div class="log-form">
+        <div class="log-row">
+          <div class="log-inp-wrap"><div class="log-lbl">Ciężar (kg)</div><input class="log-inp" id="log-weight" type="number" placeholder="0" min="0" max="999"></div>
+          <div class="log-inp-wrap"><div class="log-lbl">Powtórzenia</div><input class="log-inp" id="log-reps" type="number" placeholder="0" min="0" max="999"></div>
+          <div class="log-inp-wrap"><div class="log-lbl">Serie</div><input class="log-inp" id="log-sets" type="number" placeholder="0" min="0" max="99"></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="saveLog()" style="width:100%">ZAPISZ SERIĘ</button>
+      </div>
+      <div class="log-hist">
+        <div class="log-hist-title">Historia</div>
+        <div id="log-history"></div>
+      </div>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startCamera()">📹 ANALIZA AI — START</button>
+</div>
+
+<!-- ════════════════ CAMERA ════════════════ -->
+<div id="cam-screen" class="screen">
+  <video id="vid" autoplay playsinline muted></video>
+  <canvas id="pose-cv"></canvas>
+  <div class="scan-lines"></div>
+  <div class="cam-overlay">
+    <div class="cam-top">
+      <div class="cam-back" onclick="stopCamera()">←</div>
+      <div class="cam-ex" id="cam-ex-name">ĆWICZENIE</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="view-badge" style="display:none;padding:5px 10px;background:rgba(61,255,216,.15);border:1px solid rgba(61,255,216,.35);border-radius:7px;font-size:10px;font-weight:700;color:#3dffd8;font-family:var(--fm);letter-spacing:1px">BOK</div>
+        <div class="cam-rec" id="cam-rec" onclick="toggleRec()"><div class="rec-dot"></div><span id="rec-lbl">REC</span></div>
+      </div>
+    </div>
+    <!-- Camera controls row -->
+    <div style="display:flex;gap:8px;padding:0 18px;pointer-events:all;margin-top:6px">
+      <div id="flip-btn" onclick="flipCamera()" style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:8px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-family:var(--fm)">
+        🔄 <span id="flip-lbl">TYLNA</span>
+      </div>
+      <div id="view-hint" style="flex:1;display:flex;align-items:center;padding:7px 12px;background:rgba(0,0,0,.4);border-radius:8px;font-size:11px;color:rgba(255,255,255,.5);font-family:var(--fm)">
+        <span id="view-hint-txt">Ustaw się w kadrze</span>
+      </div>
+    </div>
+    <div class="cam-bottom">
+      <div class="score-row">
+        <div class="score-ring">
+          <svg width="68" height="68" viewBox="0 0 68 68"><circle class="sr-bg" cx="34" cy="34" r="32"/><circle class="sr-fill" id="score-fill" cx="34" cy="34" r="32"/></svg>
+          <div class="score-val"><span id="score-n">—</span><small>FORMA</small></div>
+        </div>
+        <div class="fb-area" style="flex:1">
+          <div class="fb-lbl">Analiza AI</div>
+          <div class="fb-text" id="fb-text">Ustaw się przed kamerą…</div>
+          <div class="issue-chips" id="iss-chips"></div>
+        </div>
+      </div>
+      <div class="rep-bar">
+        <div class="rep-item"><div class="rep-n" id="rep-n">0</div><div class="rep-l">Powt.</div></div>
+        <div class="rep-div"></div>
+        <div class="rep-item"><div class="rep-n" id="set-n">1</div><div class="rep-l">Seria</div></div>
+        <div class="rep-div"></div>
+        <div class="rep-item"><div class="rep-n" id="timer-n">0:00</div><div class="rep-l">Czas</div></div>
+        <div class="pause-btn" id="pause-btn" onclick="togglePause()">⏸</div>
+      </div>
+    </div>
+  </div>
+  <div class="cam-perm" id="cam-perm">
+    <div class="ic">📹</div>
+    <h2 id="cam-perm-title">KAMERA AI</h2>
+    <p id="cam-perm-desc">IRONFORM analizuje Twoją postawę w czasie rzeczywistym i daje personalizowane wskazówki.</p>
+    <div id="cam-tip-box" style="background:rgba(232,255,61,.08);border:1px solid rgba(232,255,61,.2);border-radius:10px;padding:12px 16px;margin-top:4px;text-align:left;display:none">
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(232,255,61,.6);font-family:var(--fm);margin-bottom:6px">WSKAZÓWKA</div>
+      <div id="cam-tip-text" style="font-size:13px;color:rgba(255,255,255,.8);line-height:1.6"></div>
+    </div>
+    <button class="btn btn-primary" style="width:220px;margin-top:8px" onclick="reqCamera()">WŁĄCZ KAMERĘ</button>
+  </div>
+</div>
+
+<!-- ════════════════ PLANS ════════════════ -->
+<div id="plans" class="screen">
+  <div class="scroll" style="padding-bottom:4px">
+    <div class="prog-header"><h1>Plany Treningowe</h1></div>
+    <div class="label" style="padding:0 20px;margin-bottom:10px">Polecane programy</div>
+    <div class="prog-card pc1" onclick="selectPlan('mass')">
+      <div class="prog-week">Program 12 tygodni</div>
+      <div class="prog-name">MASS BUILDER</div>
+      <div class="prog-meta">Budowanie masy • 5 dni/tydzień</div>
+      <div class="prog-tags"><span class="prog-tag">Zaawansowany</span><span class="prog-tag">Siłowy</span><span class="prog-tag">Hipertrofia</span></div>
+      <div class="prog-arrow">›</div>
+    </div>
+    <div class="prog-card pc2" onclick="selectPlan('shred')">
+      <div class="prog-week">Program 8 tygodni</div>
+      <div class="prog-name">FAT SHRED</div>
+      <div class="prog-meta">Redukcja tłuszczu • 6 dni/tydzień</div>
+      <div class="prog-tags"><span class="prog-tag">Śr. zaawansowany</span><span class="prog-tag">HIIT</span></div>
+      <div class="prog-arrow">›</div>
+    </div>
+    <div class="prog-card pc3" onclick="selectPlan('power')">
+      <div class="prog-week">Program 6 tygodni</div>
+      <div class="prog-name">POWER CORE</div>
+      <div class="prog-meta">Siła i stabilność • 4 dni/tydzień</div>
+      <div class="prog-tags"><span class="prog-tag">Dla każdego</span><span class="prog-tag">Funkcjonalny</span></div>
+      <div class="prog-arrow">›</div>
+    </div>
+    <div class="prog-card pc4" onclick="selectPlan('beginners')">
+      <div class="prog-week">Program 4 tygodnie</div>
+      <div class="prog-name">BEGINNERS START</div>
+      <div class="prog-meta">Start od zera • 3 dni/tydzień</div>
+      <div class="prog-tags"><span class="prog-tag">Początkujący</span><span class="prog-tag">Full Body</span></div>
+      <div class="prog-arrow">›</div>
+    </div>
+    <div class="label" style="padding:0 20px;margin:16px 0 10px">Dzisiejszy trening</div>
+    <div class="today-plan" id="today-plan-card">
+      <h3 id="today-plan-h">DZIEŃ WOLNY</h3>
+      <div id="today-plan-exs"></div>
+    </div>
+    <div style="height:80px"></div>
+  </div>
+  <nav class="bnav">
+    <button class="ni" onclick="navTo('home',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>Główna</button>
+    <button class="ni on" onclick="navTo('plans',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Plany</button>
+    <button class="ni" onclick="navTo('progress',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>Postępy</button>
+    <button class="ni" onclick="navTo('profile-screen',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profil</button>
+  </nav>
+</div>
+
+<!-- ════════════════ PROGRESS ════════════════ -->
+<div id="progress" class="screen">
+  <div class="scroll" style="padding-bottom:4px">
+    <div class="prog-header"><h1>Postępy</h1></div>
+    <div class="label" style="padding:0 20px;margin-bottom:10px">Aktywność — ostatnie 7 dni</div>
+    <div class="chart-card"><div class="chart-title">Ćwiczenia / dzień</div><div class="chart-bars" id="chart-bars"></div></div>
+    <div class="label" style="padding:0 20px;margin-bottom:10px">Statystyki</div>
+    <div class="stats-grid">
+      <div class="sg"><div class="sg-n sg-y" id="pg-total">0</div><div class="sg-l">Treningi</div></div>
+      <div class="sg"><div class="sg-n sg-r" id="pg-reps">0</div><div class="sg-l">Powtórzenia</div></div>
+      <div class="sg"><div class="sg-n sg-t" id="pg-score">—</div><div class="sg-l">Śr. forma AI</div></div>
+      <div class="sg"><div class="sg-n sg-p" id="pg-streak">0</div><div class="sg-l">Dni z rzędu</div></div>
+    </div>
+    <div class="label" style="padding:0 20px;margin-bottom:10px">Ulubione ćwiczenia</div>
+    <div class="ex-list" id="fav-list" style="padding:0 20px 0"></div>
+    <div class="label" style="padding:0 20px;margin:16px 0 10px">Rekordy osobiste</div>
+    <div class="pb-list" id="pb-list"></div>
+  </div>
+  <nav class="bnav">
+    <button class="ni" onclick="navTo('home',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>Główna</button>
+    <button class="ni" onclick="navTo('plans',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Plany</button>
+    <button class="ni on" onclick="navTo('progress',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>Postępy</button>
+    <button class="ni" onclick="navTo('profile-screen',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profil</button>
+  </nav>
+</div>
+
+<!-- ════════════════ PROFILE ════════════════ -->
+<div id="profile-screen" class="screen">
+  <div class="scroll" style="padding-bottom:4px">
+    <div class="profile-hero">
+      <div class="profile-av" id="prof-av" style="background:#6b1a2b;color:#c49b50">IF</div>
+      <div class="profile-name" id="prof-name">ATLETA</div>
+      <div class="profile-handle" id="prof-handle">@ironform</div>
+      <div class="profile-chips" id="prof-chips"></div>
+      <div class="profile-stats">
+        <div class="pst"><div class="pst-n" id="pst-age">—</div><div class="pst-l">Wiek</div></div>
+        <div class="pst-div"></div>
+        <div class="pst"><div class="pst-n" id="pst-weight">—</div><div class="pst-l">Waga kg</div></div>
+        <div class="pst-div"></div>
+        <div class="pst"><div class="pst-n" id="pst-height">—</div><div class="pst-l">Wzrost cm</div></div>
+        <div class="pst-div"></div>
+        <div class="pst"><div class="pst-n" id="pst-streak">0</div><div class="pst-l">Dni streak</div></div>
+      </div>
+    </div>
+    <div class="settings-section" style="margin-top:20px">
+      <h3>Konto</h3>
+      <div class="setting-item" onclick="openEditProfile()">
+        <div class="si-left"><div class="si-ic">✏️</div><div class="si-txt"><h4>Edytuj profil</h4><p>Imię, wiek, waga, wzrost</p></div></div>
+        <div class="si-right">›</div>
+      </div>
+      <div class="setting-item" onclick="openGoals()">
+        <div class="si-left"><div class="si-ic">🎯</div><div class="si-txt"><h4>Cele treningowe</h4><p id="si-goal-txt">Nie ustawiono</p></div></div>
+        <div class="si-right">›</div>
+      </div>
+      <div class="setting-item" onclick="openNotifSettings()">
+        <div class="si-left"><div class="si-ic">🔔</div><div class="si-txt"><h4>Powiadomienia</h4><p>Przypomnienia o treningu</p></div></div>
+        <div class="toggle-wrap"><div class="toggle" id="notif-toggle" onclick="toggleNotif(event)"><div class="toggle-knob"></div></div></div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <h3>Trening</h3>
+      <div class="setting-item" onclick="openPlanSelect()">
+        <div class="si-left"><div class="si-ic">📋</div><div class="si-txt"><h4>Aktywny plan</h4><p id="si-plan-txt">Brak planu</p></div></div>
+        <div class="si-right">›</div>
+      </div>
+      <div class="setting-item" onclick="openEquipment()">
+        <div class="si-left"><div class="si-ic">🏋️</div><div class="si-txt"><h4>Dostępny sprzęt</h4><p id="si-equip-txt">Nie ustawiono</p></div></div>
+        <div class="si-right">›</div>
+      </div>
+      <div class="setting-item" onclick="goTo('progress')">
+        <div class="si-left"><div class="si-ic">📊</div><div class="si-txt"><h4>Dziennik treningowy</h4><p>Pełna historia</p></div></div>
+        <div class="si-right">›</div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <h3>Aplikacja</h3>
+      <div class="setting-item" onclick="toggleDarkMode()">
+        <div class="si-left"><div class="si-ic">🌙</div><div class="si-txt"><h4>Ciemny motyw</h4><p>Zawsze włączony</p></div></div>
+        <div class="toggle-wrap"><div class="toggle on" id="dark-toggle"><div class="toggle-knob"></div></div></div>
+      </div>
+      <div class="setting-item">
+        <div class="si-left"><div class="si-ic">📱</div><div class="si-txt"><h4>Wersja PWA</h4><p>IRONFORM v2.0 — zainstaluj na ekranie głównym</p></div></div>
+      </div>
+    </div>
+    <div class="logout-wrap">
+      <button class="btn btn-danger" style="width:100%" onclick="doLogout()">WYLOGUJ SIĘ</button>
+    </div>
+  </div>
+  <nav class="bnav">
+    <button class="ni" onclick="navTo('home',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>Główna</button>
+    <button class="ni" onclick="navTo('plans',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Plany</button>
+    <button class="ni" onclick="navTo('progress',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>Postępy</button>
+    <button class="ni on" onclick="navTo('profile-screen',this)"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profil</button>
+  </nav>
+</div>
+
+<!-- ════════════════ EDIT PROFILE SHEET ════════════════ -->
+<div class="sheet-overlay" id="edit-profile-overlay" onclick="closeSheet('edit-profile-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <h2>EDYTUJ PROFIL</h2>
+    <div class="form-group"><label>Imię</label><input class="inp" id="ep-name" type="text" placeholder="Twoje imię"></div>
+    <div class="form-group"><label>Email</label><input class="inp" id="ep-email" type="email" placeholder="email@example.com"></div>
+    <div class="form-group"><label>Wiek</label><input class="inp" id="ep-age" type="number" placeholder="25" min="10" max="99"></div>
+    <div class="form-group"><label>Waga (kg)</label><input class="inp" id="ep-weight" type="number" placeholder="75" min="30" max="300"></div>
+    <div class="form-group"><label>Wzrost (cm)</label><input class="inp" id="ep-height" type="number" placeholder="175" min="100" max="250"></div>
+    <div class="form-group">
+      <label>Kolor avatara</label>
+      <div class="color-grid" id="color-grid"></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveProfile()" style="margin-top:8px">ZAPISZ ZMIANY</button>
+  </div>
+</div>
+
+<!-- ════════════════ GOALS SHEET ════════════════ -->
+<div class="sheet-overlay" id="goals-overlay" onclick="closeSheet('goals-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <h2>CELE TRENINGOWE</h2>
+    <div class="ob-options" id="goals-options"></div>
+    <button class="btn btn-primary" onclick="saveGoals()" style="margin-top:16px">ZAPISZ CELE</button>
+  </div>
+</div>
+
+<!-- ════════════════ EQUIPMENT SHEET ════════════════ -->
+<div class="sheet-overlay" id="equip-overlay" onclick="closeSheet('equip-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <h2>SPRZĘT</h2>
+    <div class="ob-grid" id="equip-options" style="margin-top:8px"></div>
+    <button class="btn btn-primary" onclick="saveEquipment()" style="margin-top:16px">ZAPISZ SPRZĘT</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATA LAYER — Firebase Auth + Firestore
+═══════════════════════════════════════════════ */
+
+/* ── Firebase config ── */
+const firebaseConfig = {
+  apiKey: "AIzaSyCEqX1yVsTP5zjsu_L6uWWDaWCRve6mWeE",
+  authDomain: "ironform-e2847.firebaseapp.com",
+  projectId: "ironform-e2847",
+  storageBucket: "ironform-e2847.firebasestorage.app",
+  messagingSenderId: "167865445845",
+  appId: "1:167865445845:web:5f80c1b655b025a375e15c"
+};
+
+/* ── Załaduj Firebase SDK przez CDN ── */
+async function loadFirebase() {
+  await loadScriptIfNeeded('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
+  await loadScriptIfNeeded('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js');
+  await loadScriptIfNeeded('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js');
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  window.fbAuth = firebase.auth();
+  window.fbDb   = firebase.firestore();
+  fbAuth.languageCode = 'pl';
+}
+
+function loadScriptIfNeeded(src) {
+  return new Promise((res, rej) => {
+    if(document.querySelector(`script[src="${src}"]`)) { res(); return; }
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+/* ── Cache lokalny — żeby UI działało bez opóźnień ── */
+let _currentUser = null; // Firebase user object
+let _userData    = null; // Dane z Firestore
+
+/* ── DB API — zgodny z poprzednim interfejsem ── */
+const DB = {
+  getCurrentUser() { return _userData; },
+
+  async fetchUserData(uid) {
+    try {
+      const doc = await fbDb.collection('users').doc(uid).get();
+      _userData = doc.exists ? doc.data() : null;
+      return _userData;
+    } catch(e) {
+      console.error('Firestore fetch error:', e);
+      return null;
+    }
+  },
+
+  async updateCurrentUser(partial) {
+    if(!_currentUser) return;
+    try {
+      await fbDb.collection('users').doc(_currentUser.uid).update(partial);
+      _userData = { ..._userData, ...partial };
+    } catch(e) {
+      // Fallback — stwórz dokument jeśli nie istnieje
+      await fbDb.collection('users').doc(_currentUser.uid).set(
+        { ..._userData, ...partial }, { merge: true }
+      );
+      _userData = { ..._userData, ...partial };
+    }
+  },
+
+  async createUserDoc(uid, data) {
+    await fbDb.collection('users').doc(uid).set(data);
+    _userData = data;
+  }
+};
+
+/* ═══════════════════════════════════════════════
+   EXERCISES DATA (108 exercises)
+═══════════════════════════════════════════════ */
+const CATS = {klatka:'Klatka 🏋️',plecy:'Plecy 🔙',ramiona:'Ramiona 💪',nogi:'Nogi 🦵',brzuch:'Brzuch 🎯',cardio:'Cardio ❤️',stretch:'Stretch 🧘'};
+const TYPE_CHIP = {strength:'chip-r',cardio:'chip-t',stretch:'chip-y'};
+const TYPE_LBL  = {strength:'SIŁA',cardio:'CARDIO',stretch:'STRETCH'};
+
+const EX = [
+  {id:1,name:"Wyciskanie sztangi płaskie",cat:"klatka",type:"strength",em:"🏋️",diff:3,sets:4,reps:"8–12",rest:"90s",muscles:["Klatka piersiowa","Triceps","Przedni deltoid"],steps:["Połóż się na ławce, stopy na podłodze","Chwyć sztangę nieco szerzej niż barki","Opuść do klatki, łokcie pod 45°","Wypchnij energicznie, nie blokuj łokci"],tips:["💡 Łopatki cofnięte i oparte o ławkę","⚠️ Nie odbijaj sztangi od klatki","🎯 Wyobraź sobie zginanie ławki między dłońmi"]},
+  {id:2,name:"Wyciskanie skos w górę",cat:"klatka",type:"strength",em:"📐",diff:2,sets:4,reps:"10–12",rest:"75s",muscles:["Górna klatka","Triceps","Deltoid"],steps:["Ławka 30–45°","Chwyć na szerokość barków","Opuszczaj do górnej klatki","Wyciskaj prostopadle do ciała"],tips:["💡 Skupiaj się na górnej klatce","⚠️ Nie pochylaj głowy do przodu","🎯 Kontroluj opuszczanie 2–3s"]},
+  {id:3,name:"Rozpiętki z hantlami",cat:"klatka",type:"strength",em:"🦅",diff:2,sets:3,reps:"12–15",rest:"60s",muscles:["Klatka piersiowa","Przedni deltoid"],steps:["Ławka płaska, hantle nad klatką","Łokcie lekko ugięte","Opuszczaj łukiem na boki","Wróć ściskając klatkę"],tips:["💡 Jak 'obejmowanie drzewa'","⚠️ Nie prostuj łokci","🎯 Pełne rozciągnięcie na dole"]},
+  {id:4,name:"Pompki klasyczne",cat:"klatka",type:"strength",em:"🤸",diff:1,sets:3,reps:"15–20",rest:"60s",muscles:["Klatka","Triceps","Core"],steps:["Pozycja deski, dłonie szerzej niż barki","Ciało w jednej linii","Opuść klatkę do podłogi","Wypchnij energicznie"],tips:["💡 Nie opuszczaj bioder","⚠️ Łokcie nie rozchodzą się zbytnio","🎯 Napnij pośladki i brzuch"]},
+  {id:5,name:"Dips na poręczach",cat:"klatka",type:"strength",em:"🔽",diff:3,sets:4,reps:"8–12",rest:"90s",muscles:["Klatka","Triceps","Deltoid"],steps:["Pochyl tułów 30° do przodu","Chwyć poręcze","Opuść aż ramiona równolegle","Wypchnij do góry"],tips:["💡 Pochylenie = więcej klatki","⚠️ Nie schódź za nisko","🎯 Skrzyżuj nogi dla stabilności"]},
+  {id:6,name:"Cable Fly",cat:"klatka",type:"strength",em:"🔗",diff:2,sets:3,reps:"12–15",rest:"60s",muscles:["Klatka (izolacja)","Deltoid"],steps:["Wyciągi na wysokości barków","Lekko pochyl tułów","Krzyżuj ramiona przed sobą","Ściśnij klatkę i wróć"],tips:["💡 Świetna izolacja klatki","⚠️ Łokcie lekko ugięte","🎯 Pełne rozciągnięcie na końcu"]},
+  {id:7,name:"Pompki diamentowe",cat:"klatka",type:"strength",em:"💎",diff:3,sets:3,reps:"10–15",rest:"60s",muscles:["Klatka wewnętrzna","Triceps"],steps:["Dłonie w kształcie diamentu","Łokcie blisko ciała","Opuść klatkę do dłoni","Wypchnij mocno"],tips:["💡 Skupienie na tricepsie i środku klatki","⚠️ Nie rozszerzaj łokci","🎯 Wolny ruch w dół, szybki w górę"]},
+  {id:8,name:"Pulover z hantlem",cat:"klatka",type:"strength",em:"🌙",diff:2,sets:3,reps:"12–15",rest:"60s",muscles:["Klatka","Szeroki grzbietowy"],steps:["Leżysz prostopadle na ławce","Hantel oburącz nad klatką","Opuść za głowę łukiem","Wróć do startu"],tips:["💡 Rozciąga klatkę i aktywuje plecy","⚠️ Łokcie lekko ugięte","🎯 Poczuj rozciągnięcie klatki"]},
+  {id:9,name:"Martwy ciąg klasyczny",cat:"plecy",type:"strength",em:"⚓",diff:4,sets:4,reps:"5–8",rest:"120s",muscles:["Dolne plecy","Pośladki","Czworogłowy","Dwugłowy uda"],steps:["Stopy na szerokość bioder","Chwyć nieco szerzej niż kolana","Plecy proste, klatka wypchnięta","Unieś odpychając podłogę","Biodra i barki wznoszone razem"],tips:["💡 Najważniejsze ćwiczenie siłowe","⚠️ ABSOLUTNIE nie zaokrąglaj pleców","🎯 Wyobraź sobie popychanie podłogi"]},
+  {id:10,name:"Podciąganie na drążku",cat:"plecy",type:"strength",em:"🏔️",diff:3,sets:4,reps:"6–12",rest:"90s",muscles:["Szeroki grzbietowy","Biceps","Tylny deltoid"],steps:["Chwyć na szerokość barków","Zwis, łopatki delikatnie ściągnięte","Podciągaj aż broda nad drążek","Kontroluj opuszczanie 3s"],tips:["💡 Inicjuj ruch łopatkami","⚠️ Nie kiwaj tułowiem","🎯 Wyobraź sobie łokcie do bioder"]},
+  {id:11,name:"Wiosłowanie sztangą",cat:"plecy",type:"strength",em:"🚣",diff:3,sets:4,reps:"8–12",rest:"90s",muscles:["Środkowe plecy","Biceps","Tylny deltoid"],steps:["Tułów 45° do podłogi","Chwyć na szerokość barków","Przyciągaj do pępka","Ściśnij łopatki na górze"],tips:["💡 Plecy proste przez cały czas","⚠️ Nie używaj pędu","🎯 Ściąganie łopatek to klucz"]},
+  {id:12,name:"Ściąganie drążka szerokim",cat:"plecy",type:"strength",em:"🎣",diff:2,sets:4,reps:"10–12",rest:"75s",muscles:["Szeroki grzbietowy","Biceps"],steps:["Usiądź, uda pod podporami","Chwyć szerokim nachwytem","Ściągaj do górnej klatki","Wróć do wyprostu"],tips:["💡 Nie odchylaj się za daleko","⚠️ Ściągaj łokcie w dół","🎯 Czuj rozciąganie na górze"]},
+  {id:13,name:"Wiosłowanie hantlem 1-ręczne",cat:"plecy",type:"strength",em:"1️⃣",diff:2,sets:3,reps:"10–12",rest:"60s",muscles:["Środkowe plecy","Biceps"],steps:["Kolano i dłoń na ławce","Hantel w drugiej ręce","Przyciągaj łokciem do biodra","Ściśnij łopatkę na górze"],tips:["💡 Świetne dla korekcji asymetrii","⚠️ Nie skręcaj tułowia","🎯 Pełny zakres ruchu"]},
+  {id:14,name:"Hiperekstensja",cat:"plecy",type:"strength",em:"🌉",diff:2,sets:3,reps:"15–20",rest:"60s",muscles:["Dolne plecy","Pośladki"],steps:["Biodra na podpórce, nogi zakotwiczone","Ręce za głową","Opuść tułów w dół","Unieś do poziomu"],tips:["💡 Nie przeprostowuj","⚠️ Powolny kontrolowany ruch","🎯 Napinaj pośladki na górze"]},
+  {id:15,name:"Facepull na wyciągu",cat:"plecy",type:"strength",em:"🎭",diff:2,sets:3,reps:"15–20",rest:"60s",muscles:["Tylny deltoid","Rotatory barku"],steps:["Wyciąg na wysokości twarzy","Chwyć linę nachwytem","Przyciągaj do twarzy, łokcie wysoko","Kciuki do uszu na końcu"],tips:["💡 Świetne dla zdrowia barków","⚠️ Łokcie wyżej niż dłonie","🎯 1s zatrzymania na końcu"]},
+  {id:16,name:"T-Bar Row",cat:"plecy",type:"strength",em:"🔱",diff:3,sets:4,reps:"8–10",rest:"90s",muscles:["Środkowe plecy","Biceps","Tylny deltoid"],steps:["Stań nad drążkiem T-bar","Ugnij tułów do 45°","Chwyć uchwyty podchwytem","Przyciągaj ściskając łopatki"],tips:["💡 Świetna alternatywa wiosłowania","⚠️ Plecy prosto","🎯 Łopatki razem na górze"]},
+  {id:17,name:"Uginanie bicepsa ze sztangą",cat:"ramiona",type:"strength",em:"💪",diff:2,sets:4,reps:"10–12",rest:"75s",muscles:["Biceps","Brachialis"],steps:["Stój prosto, łokcie przy ciele","Chwyć podchwytem","Uginaj do pełnego skurczu","Powoli prostuj"],tips:["💡 Łokcie przy tułowiu","⚠️ Nie używaj impetu","🎯 Pełny zakres dla max wzrostu"]},
+  {id:18,name:"Uginanie młotkowe",cat:"ramiona",type:"strength",em:"🔨",diff:1,sets:3,reps:"12–15",rest:"60s",muscles:["Brachialis","Brachioradialis","Biceps"],steps:["Uchwyt neutralny (kciuk ku górze)","Uginaj naprzemiennie lub razem","Ściśnij na górze","Powoli opuść"],tips:["💡 Buduje objętość ramion","⚠️ Nie obracaj nadgarstka","🎯 Doskonałe dla forearms"]},
+  {id:19,name:"Prostowanie tricepsa wyciąg",cat:"ramiona",type:"strength",em:"📏",diff:1,sets:3,reps:"12–15",rest:"60s",muscles:["Triceps (wszystkie głowy)"],steps:["Wyciąg górny","Łokcie przy ciele, nieruchome","Prostuj do wyprostu","Powoli wróć do 90°"],tips:["💡 Łokcie nieruchome — kluczowe","⚠️ Nie odwodzaj ramion","🎯 Ściśnij triceps na dole"]},
+  {id:20,name:"Wyciskanie żołnierskie",cat:"ramiona",type:"strength",em:"🪖",diff:3,sets:4,reps:"8–10",rest:"90s",muscles:["Przedni deltoid","Środkowy deltoid","Triceps"],steps:["Sztanga na klatce","Chwyć szerzej niż barki","Wyciskaj nad głowę","Powoli opuść"],tips:["💡 Plecy prosto","⚠️ Nie przeprostowuj odcinka L","🎯 Napnij rdzeń przez cały czas"]},
+  {id:21,name:"Wznosy bokiem z hantlami",cat:"ramiona",type:"strength",em:"🦜",diff:2,sets:3,reps:"12–15",rest:"60s",muscles:["Środkowy deltoid"],steps:["Stój prosto, hantle przy bokach","Lekko ugnij łokcie","Unoś do linii barków","Powoli opuść 3s"],tips:["💡 Nie pomagaj tułowiem","⚠️ Nie przekraczaj linii barków","🎯 Wyobraź sobie wylewanie wody"]},
+  {id:22,name:"Arnoldka",cat:"ramiona",type:"strength",em:"🌀",diff:2,sets:3,reps:"10–12",rest:"75s",muscles:["Deltoid (wszystkie głowy)","Triceps"],steps:["Hantle przed twarzą, dłonie do siebie","Obracaj dłonie na zewnątrz wyciskając","Na górze dłonie od siebie","Wróć odwracając ruch"],tips:["💡 Angażuje wszystkie 3 głowy deltoidu","⚠️ Ruch płynny i kontrolowany","🎯 Poczuj rotację podczas wyciskania"]},
+  {id:23,name:"Skull Crusher",cat:"ramiona",type:"strength",em:"💀",diff:3,sets:3,reps:"10–12",rest:"75s",muscles:["Triceps (długa głowa)"],steps:["Połóż się z EZ-bar","Ramiona pionowo ku górze","Zegnij tylko łokcie — opuść za głowę","Prostuj do wyprostu"],tips:["💡 Doskonałe na masę tricepsa","⚠️ Łokcie nieruchome","🎯 Ostrożnie z ciężarem"]},
+  {id:24,name:"Rear Delt Fly",cat:"ramiona",type:"strength",em:"🦋",diff:2,sets:3,reps:"12–15",rest:"60s",muscles:["Tylny deltoid"],steps:["Pochyl tułów prawie poziomo","Hantle wiszą przed tobą","Rozciągaj ramiona na boki","Ściśnij tylne delty na górze"],tips:["💡 Ważne dla balansu barków","⚠️ Plecy proste","🎯 Lekki ciężar, dużo powt."]},
+  {id:25,name:"Przysiad ze sztangą",cat:"nogi",type:"strength",em:"🦵",diff:4,sets:5,reps:"5–8",rest:"120s",muscles:["Czworogłowy","Pośladki","Dwugłowy uda","Core"],steps:["Sztanga na trapezach","Stopy na szerokość bioder","Opuszczaj biodra w tył i w dół","Uda równolegle lub niżej","Wypchnij przez pięty"],tips:["💡 Kolana za palcami stóp","⚠️ Nie pozwól kolanom zapaść","🎯 Napnij brzuch jak przed uderzeniem"]},
+  {id:26,name:"Wykroki z hantlami",cat:"nogi",type:"strength",em:"🚶",diff:2,sets:3,reps:"12/noga",rest:"75s",muscles:["Czworogłowy","Pośladki","Dwugłowy"],steps:["Stój z hantlami","Długi krok do przodu","Tylne kolano prawie do podłogi","Wypchnij i wróć"],tips:["💡 Kolano przedniej nogi nad kostką","⚠️ Tułów prosto","🎯 Poczuj rozciągnięcie w tylnej nodze"]},
+  {id:27,name:"Prostowanie nóg na maszynie",cat:"nogi",type:"strength",em:"🦿",diff:1,sets:3,reps:"12–15",rest:"60s",muscles:["Czworogłowy (izolacja)"],steps:["Usiądź, wałek przy kostkach","Prostuj do wyprostu","Ściśnij kwadry 1s","Kontroluj opuszczanie 3s"],tips:["💡 Izolacja czworogłowego","⚠️ Nie rzucaj ciężarem","🎯 Pełne prostowanie"]},
+  {id:28,name:"Glute Bridge",cat:"nogi",type:"strength",em:"🌉",diff:1,sets:3,reps:"15–20",rest:"60s",muscles:["Pośladki","Dolne plecy"],steps:["Leżysz, kolana zgięte","Wypchnij biodra ściskając pośladki","Zatrzymaj 2s na górze","Powoli opuść"],tips:["💡 Aktywacja pośladków","⚠️ Nie przeprostowuj odcinka L","🎯 Poczuj każde włókno pośladka"]},
+  {id:29,name:"Romanian Deadlift",cat:"nogi",type:"strength",em:"🏹",diff:3,sets:4,reps:"8–10",rest:"90s",muscles:["Dwugłowy uda","Pośladki","Dolne plecy"],steps:["Hantle przed udami","Pchaj biodra do tyłu","Plecy proste przez cały czas","Poczuj rozciągnięcie w udach","Wróć ściskając pośladki"],tips:["💡 Ruch bioder — nie pleców","⚠️ Ciężar blisko nóg","🎯 Rozciągnięcie = wzrost"]},
+  {id:30,name:"Bułgarski split squat",cat:"nogi",type:"strength",em:"🇧🇬",diff:3,sets:3,reps:"10/noga",rest:"75s",muscles:["Czworogłowy","Pośladki","Stabilizatory"],steps:["Tylna noga na ławce","Przednia stopa przed tobą","Opuść biodra w dół","Wypchnij przez przednią nogę"],tips:["💡 Jedno z najtrudniejszych ćwiczeń nóg","⚠️ Kolano za palce","🎯 Powolne tempo w dół"]},
+  {id:31,name:"Wspięcia na palce",cat:"nogi",type:"strength",em:"🩰",diff:1,sets:4,reps:"15–20",rest:"45s",muscles:["Łydka (gastrocnemius)"],steps:["Stań na krawędzi stopnia","Opuść pięty maksymalnie","Wejdź na palce jak najwyżej","Zatrzymaj 1s na górze"],tips:["💡 Łydki potrzebują dużej objętości","⚠️ Pełny zakres ruchu","🎯 Jednostronne dla izolacji"]},
+  {id:32,name:"Leg Press",cat:"nogi",type:"strength",em:"🚗",diff:2,sets:4,reps:"10–15",rest:"75s",muscles:["Czworogłowy","Pośladki","Dwugłowy"],steps:["Usiądź w maszynie","Stopy na szerokość bioder","Opuść kontrolując","Zatrzymaj przed blokowaniem kolan","Wypchnij do wyprostu"],tips:["💡 Bez obciążenia kręgosłupa","⚠️ Nie blokuj kolan","🎯 Wyżej stopy = więcej pośladków"]},
+  {id:33,name:"Plank",cat:"brzuch",type:"strength",em:"🧱",diff:2,sets:3,reps:"30–60s",rest:"45s",muscles:["Core","Ramiona","Pośladki"],steps:["Pozycja na przedramionach","Ciało w jednej linii","Napnij brzuch i pośladki","Oddychaj spokojnie"],tips:["💡 Podstawa stabilności core","⚠️ Nie unoś bioder","🎯 Wciągaj pępek do kręgosłupa"]},
+  {id:34,name:"Crunch klasyczny",cat:"brzuch",type:"strength",em:"🌮",diff:1,sets:3,reps:"20–25",rest:"45s",muscles:["Prosty brzucha (górna)"],steps:["Leżysz, kolana zgięte","Ręce za głową lub na klatce","Unieś barki — nie głowę","Ściśnij brzuch na górze"],tips:["💡 Krótki ruch — nie sit-up","⚠️ Nie ciągnij za szyję","🎯 Skupiaj się na skurczu"]},
+  {id:35,name:"Leg Raise",cat:"brzuch",type:"strength",em:"📐",diff:2,sets:3,reps:"15–20",rest:"60s",muscles:["Dolny brzuch","Zginacze biodra"],steps:["Leżysz, dłonie pod pośladkami","Nogi wyprostowane","Unieś do 90°","Powoli opuść — nie kładź nóg"],tips:["💡 Świetne dla dolnego brzucha","⚠️ Nie wyginaj odcinka L","🎯 Napnij brzuch przed ruchem"]},
+  {id:36,name:"Russian Twist",cat:"brzuch",type:"strength",em:"🌪️",diff:2,sets:3,reps:"20–30",rest:"45s",muscles:["Skośne brzucha","Core"],steps:["Siedź 45°, kolana zgięte","Opcjonalnie unieś nogi","Skręcaj tułów w prawo i lewo","Z ciężarem lub bez"],tips:["💡 Świetne dla talii","⚠️ Ruch z tułowia","🎯 Im wolniej, tym skuteczniej"]},
+  {id:37,name:"Mountain Climber",cat:"brzuch",type:"cardio",em:"🧗",diff:2,sets:3,reps:"30s",rest:"30s",muscles:["Core","Ramiona","Cardio"],steps:["Pozycja pompki","Naprzemiennie przyciągaj kolana","Biodra stabilne","Szybkie tempo"],tips:["💡 Cardio + core razem","⚠️ Nie unoś bioder","🎯 Zwiększaj tempo stopniowo"]},
+  {id:38,name:"Ab Wheel Rollout",cat:"brzuch",type:"strength",em:"🎡",diff:4,sets:3,reps:"8–12",rest:"75s",muscles:["Core (cały)","Szeroki grzbietowy"],steps:["Klęknij z kółkiem","Toczysz do przodu z napięciem","Rozciągnij maksymalnie","Wróć siłą core"],tips:["💡 Jedno z najtrudniejszych","⚠️ Zacznij od małego zakresu","🎯 Core aktywny przez cały czas"]},
+  {id:39,name:"Dead Bug",cat:"brzuch",type:"strength",em:"🐛",diff:2,sets:3,reps:"10/stronę",rest:"60s",muscles:["Core głęboki","Stabilizatory"],steps:["Leżysz, ramiona w górę","Kolana 90°","Naprzemiennie wyprostuj nogę i ramię","Wróć i zmień stronę"],tips:["💡 Aktywuje poprzeczny brzucha","⚠️ Dół kręgosłupa na podłodze","🎯 Powolny kontrolowany ruch"]},
+  {id:40,name:"Side Plank",cat:"brzuch",type:"strength",em:"🔲",diff:2,sets:3,reps:"30–45s/stronę",rest:"30s",muscles:["Skośne brzucha","Core"],steps:["Leżysz na boku na przedramieniu","Biodra w górę","Napnij brzuch i pośladki","Utrzymaj"],tips:["💡 Kluczowe dla stabilności","⚠️ Nie opuszczaj bioder","🎯 Unieś górną nogę dla trudności"]},
+  {id:41,name:"Burpee",cat:"cardio",type:"cardio",em:"💥",diff:3,sets:4,reps:"10–15",rest:"45s",muscles:["Full Body","Cardio"],steps:["Kucnij i oprzyj dłonie","Wyskocz nogami do pompki","Pompka (opcjonalnie)","Przyciągnij nogi i wyskocz","Klaśnij nad głową"],tips:["💡 Jedno z najlepszych full-body","⚠️ Dbaj o technikę","🎯 Modyfikuj usuwając pompkę"]},
+  {id:42,name:"Jump Squat",cat:"cardio",type:"cardio",em:"🦘",diff:2,sets:4,reps:"12",rest:"60s",muscles:["Nogi","Cardio"],steps:["Przysiad","Wyskocz maksymalnie","Wyląduj miękko","Przejdź w kolejny przysiad"],tips:["💡 Moc wybuchowa + cardio","⚠️ Miękkie lądowanie","🎯 Maksymalny wydskok"]},
+  {id:43,name:"High Knees",cat:"cardio",type:"cardio",em:"🏃",diff:1,sets:4,reps:"30s",rest:"30s",muscles:["Nogi","Cardio","Core"],steps:["Bieg w miejscu","Unoś kolana do bioder","Ramiona pracują rytmicznie","Wysokie tempo"],tips:["💡 Świetna rozgrzewka","⚠️ Nie schylaj głowy","🎯 Stały rytm"]},
+  {id:44,name:"Box Jump",cat:"cardio",type:"cardio",em:"📦",diff:3,sets:4,reps:"8–10",rest:"60s",muscles:["Nogi","Wybuchowość","Cardio"],steps:["Stań przed skrzynią","Zegnij kolana, zamach ramionami","Wyskocz","Ląduj miękko ze zgiętymi kolanami"],tips:["💡 Buduje moc wybuchową","⚠️ Miękkie lądowanie","🎯 Zacznij od niskiej skrzynki"]},
+  {id:45,name:"Kettlebell Swing",cat:"cardio",type:"cardio",em:"🔔",diff:3,sets:4,reps:"15–20",rest:"60s",muscles:["Pośladki","Plecy","Cardio"],steps:["KB między stopami","Chwyć oburącz, plecy proste","Pchaj biodra do przodu — mach!","KB do barków","Wróć kontrolując"],tips:["💡 Ruch bioder — nie rąk!","⚠️ Nie zginaj pleców","🎯 Hinge, nie przysiad"]},
+  {id:46,name:"Sprint interwałowy",cat:"cardio",type:"cardio",em:"⚡",diff:3,sets:8,reps:"30s sprint",rest:"90s",muscles:["Nogi","Cardio"],steps:["Rozgrzewka 5 min","Sprint 30s maksymalnie","Chód 90s","Powtórz 8 razy","Schłodzenie 5 min"],tips:["💡 Spalanie tłuszczu 24h po","⚠️ Pełna rozgrzewka obowiązkowa","🎯 100% intensywność"]},
+  {id:47,name:"Battle Ropes",cat:"cardio",type:"cardio",em:"🌊",diff:3,sets:4,reps:"30s",rest:"60s",muscles:["Ramiona","Plecy","Cardio"],steps:["Stań z ugiętymi kolanami","Chwyć końce lin","Naprzemienne fale","Napięcie w core"],tips:["💡 Intensywne full-body","⚠️ Zaangażuj całe ciało","🎯 Rytmiczne falowanie"]},
+  {id:48,name:"Farmer's Walk",cat:"cardio",type:"strength",em:"🌾",diff:2,sets:4,reps:"30m",rest:"60s",muscles:["Full Body","Chwyt","Stabilizatory"],steps:["Podnieś ciężkie hantle","Wyprostuj się","Idź szybko, małe kroki","Utrzymaj bez kołysania"],tips:["💡 Funkcjonalne full-body","⚠️ Nie kołysaj tułowiem","🎯 Jak najcięższy ciężar"]},
+  {id:49,name:"Pozycja dziecka",cat:"stretch",type:"stretch",em:"🧘",diff:1,sets:1,reps:"60–120s",rest:"0",muscles:["Dolne plecy","Biodra","Barki"],steps:["Klęknij, usiądź na piętach","Wyciągnij ręce przed siebie","Klatka ku podłodze","Oddychaj głęboko"],tips:["💡 Doskonałe rozluźnienie pleców","⚠️ Nie forsuj jeśli ból","🎯 Zatrzymaj się na każdym oddechu"]},
+  {id:50,name:"Pigeon Pose",cat:"stretch",type:"stretch",em:"🕊️",diff:2,sets:1,reps:"60s/stronę",rest:"0",muscles:["Pośladki","Biodra (rotatory)"],steps:["Z deski wysuń kolano do przodu","Piszczel skośnie","Opuść się na biodro","5 głębokich oddechów"],tips:["💡 Najlepsza pozycja dla bioder","⚠️ Ból ostry = zmodyfikuj","🎯 Grawitacja robi robotę"]},
+  {id:51,name:"Cat-Cow",cat:"stretch",type:"stretch",em:"🐱",diff:1,sets:1,reps:"10–15",rest:"0",muscles:["Kręgosłup","Core"],steps:["Czworaki","Wdech — unieś głowę (krowa)","Wydech — wygiń ku górze (kot)","Płynny ruch"],tips:["💡 Codzienna poranna rutyna","⚠️ Synchronizuj z oddechem","🎯 Powolny płynny ruch"]},
+  {id:52,name:"Hip Flexor Stretch",cat:"stretch",type:"stretch",em:"🦀",diff:1,sets:1,reps:"45s/stronę",rest:"0",muscles:["Zginacze biodra","Czworogłowy"],steps:["Klęknij jedną nogę przed sobą","Kolano tylnej nogi na macie","Pchaj biodra do przodu","Unieś ręce dla głębszego rozciągnięcia"],tips:["💡 Kluczowe dla siedzących","⚠️ Nie wyginaj odcinka L","🎯 Napnij pośladki tylnej nogi"]},
+  {id:53,name:"World's Greatest Stretch",cat:"stretch",type:"stretch",em:"🌍",diff:2,sets:1,reps:"5/stronę",rest:"0",muscles:["Full Body"],steps:["Z wyskoku do deski","Wykrok do przodu","Dłoń tej samej ręki na podłodze","Obróć łokieć ku niebu"],tips:["💡 Idealna mobilizacyjna rozgrzewka","⚠️ Każdy ruch z kontrolą","🎯 Oddychaj przy każdej pozycji"]},
+  {id:54,name:"Lying Hamstring Stretch",cat:"stretch",type:"stretch",em:"🧶",diff:1,sets:1,reps:"45s/noga",rest:"0",muscles:["Dwugłowy uda"],steps:["Leżysz na plecach","Unieś jedną nogę","Chwyć za łydkę lub udo","Przyciągaj do klatki"],tips:["💡 Podstawowy stretch","⚠️ Kolano może być ugięte","🎯 Poczuj rozciągnięcie, nie ból"]},
+  {id:55,name:"Foam Rolling — IT Band",cat:"stretch",type:"stretch",em:"🔵",diff:1,sets:1,reps:"60s/stronę",rest:"0",muscles:["Pasmo IT","Boczne udo"],steps:["Wałek pod bocznym udem","Przesuń od biodra do kolana","Zatrzymaj na bolesnych punktach","Powolny oddech"],tips:["💡 Regeneracja po treningu nóg","⚠️ Nie przejeżdżaj przez kolano","🎯 1 cm/s tempo"]},
+  {id:56,name:"Neck Rolls",cat:"stretch",type:"stretch",em:"🌐",diff:1,sets:1,reps:"5 obrotów",rest:"0",muscles:["Szyja","Górne trapezy"],steps:["Siedź prosto","Opuść głowę na bok","Zatocz półokrąg z przodu","Na drugą stronę"],tips:["💡 Łagodzi napięcie karku","⚠️ Nie rób pełnych kręgów do tyłu","🎯 Powolny płynny ruch"]},
+  // Extra exercises to reach 100+
+  {id:57,name:"EZ-Bar Curl",cat:"ramiona",type:"strength",em:"〰️",diff:1,sets:3,reps:"12",rest:"60s",muscles:["Biceps","Brachialis"],steps:["Chwyć łuk EZ od zewnątrz","Łokcie przy ciele","Uginaj do skurczu","Powoli opuść"],tips:["💡 Mniej obciążenia nadgarstków","⚠️ Łokcie nieruchome","🎯 Skupiaj się na uginaniu"]},
+  {id:58,name:"Cable Curl",cat:"ramiona",type:"strength",em:"📡",diff:1,sets:3,reps:"12–15",rest:"60s",muscles:["Biceps"],steps:["Dolny wyciąg","Chwyć linkę","Uginaj do skurczu","Powoli opuść z napięciem"],tips:["💡 Stałe napięcie przez cały ruch","⚠️ Łokcie przy ciele","🎯 Napięcie na końcu"]},
+  {id:59,name:"Overhead Triceps Extension",cat:"ramiona",type:"strength",em:"🆙",diff:2,sets:3,reps:"12",rest:"60s",muscles:["Triceps (długa głowa)"],steps:["Hantel oburącz nad głową","Zegnij łokcie za głowę","Prostuj ściskając triceps","Łokcie przy uszach"],tips:["💡 Izolacja długiej głowy","⚠️ Łokcie nieruchome","🎯 Pełne rozciągnięcie na dole"]},
+  {id:60,name:"Triceps Bench Dips",cat:"ramiona",type:"strength",em:"🪑",diff:2,sets:3,reps:"12–15",rest:"60s",muscles:["Triceps"],steps:["Dłonie na ławce za sobą","Nogi wyciągnięte lub ugięte","Opuść zginając łokcie","Wróć do wyprostu"],tips:["💡 Można dodać ciężar na kolanach","⚠️ Łokcie nie rozchodzą się","🎯 Pełny zakres"]},
+  {id:61,name:"Hack Squat",cat:"nogi",type:"strength",em:"🔩",diff:3,sets:4,reps:"10–12",rest:"90s",muscles:["Czworogłowy","Pośladki"],steps:["Maszyna, plecami do podpórki","Stopy wyżej na platformie","Opuść do 90°","Wypchnij do wyprostu"],tips:["💡 Mniej obciążenia kręgosłupa","⚠️ Kolana za palcami stóp","🎯 Stopy wyżej = pośladki; niżej = kwadry"]},
+  {id:62,name:"Step-Up",cat:"nogi",type:"strength",em:"⬆️",diff:2,sets:3,reps:"12/noga",rest:"60s",muscles:["Czworogłowy","Pośladki"],steps:["Stój przed skrzynią z hantlami","Wejdź jedną nogą","Wypchnij przez piętę","Dołącz drugą nogę","Zejdź kontrolując"],tips:["💡 Unilateralny ruch","⚠️ Nie odbijaj tylną nogą","🎯 Siła w nodze na skrzynii"]},
+  {id:63,name:"Single Leg Deadlift",cat:"nogi",type:"strength",em:"🦩",diff:3,sets:3,reps:"10/noga",rest:"75s",muscles:["Dwugłowy","Pośladki","Stabilizatory"],steps:["Stań na jednej nodze","Pochyl tułów opuszczając hantel","Tylna noga w tył dla równowagi","Wróć do pionu"],tips:["💡 Doskonałe dla równowagi","⚠️ Plecy proste","🎯 Skup się na jednym punkcie"]},
+  {id:64,name:"Cable Kickback",cat:"nogi",type:"strength",em:"🦿",diff:2,sets:3,reps:"15/noga",rest:"45s",muscles:["Pośladki (izolacja)"],steps:["Dolny wyciąg, opaska na kostce","Wyrzuć nogę do tyłu","Ściśnij pośladek na końcu","Kontrolowane powrócenie"],tips:["💡 Izolacja pośladków","⚠️ Nie ruszaj tułowiem","🎯 Napnij pośladek na końcu"]},
+  {id:65,name:"Nordic Curl",cat:"nogi",type:"strength",em:"🏔️",diff:4,sets:3,reps:"5–8",rest:"90s",muscles:["Dwugłowy uda (ekscentryczny)"],steps:["Zakotwicz stopy","Klęknij wyprostowany","Kontroluj opadanie do podłogi","Wróć z impulsem"],tips:["💡 Prewencja kontuzji dwugłowego","⚠️ Bardzo trudne — modyfikuj","🎯 Ekscentryczna faza to sens"]},
+  {id:66,name:"Sumo Squat",cat:"nogi",type:"strength",em:"🥋",diff:2,sets:3,reps:"12–15",rest:"75s",muscles:["Przywodziciele","Pośladki","Czworogłowy"],steps:["Szeroko, palce na zewnątrz","KB lub hantel między nogami","Opuść prosto w dół","Wypchnij przez pięty"],tips:["💡 Aktywuje wewnętrzne uda","⚠️ Plecy prosto","🎯 Głęboki siad"]},
+  {id:67,name:"Bicycle Crunch",cat:"brzuch",type:"strength",em:"🚲",diff:2,sets:3,reps:"20–30",rest:"45s",muscles:["Skośne brzucha","Prostownik"],steps:["Leżysz, ręce za głową","Unieś barki i nogi","Naprzemiennie kolano do łokcia","Ruch rowerowy"],tips:["💡 Jedno z najskuteczniejszych","⚠️ Nie ciągnij za szyję","🎯 Pełna rotacja tułowia"]},
+  {id:68,name:"V-Up",cat:"brzuch",type:"strength",em:"✌️",diff:3,sets:3,reps:"12–15",rest:"60s",muscles:["Cały brzuch","Zginacze biodra"],steps:["Leżysz z ramionami i nogami wzdłuż","Jednocześnie unieś nogi i tułów","Dłonie ku stopom","Kontrolowane opadanie"],tips:["💡 Intensywne dla całego brzucha","⚠️ Nie zginaj kolan","🎯 Powolny ruch w dół"]},
+  {id:69,name:"Hollow Body Hold",cat:"brzuch",type:"strength",em:"🛸",diff:3,sets:3,reps:"20–40s",rest:"60s",muscles:["Core głęboki","Prosty brzucha"],steps:["Leżysz, unieś nogi i barki","Dociśnij dół pleców do podłogi","Ręce przy uszach lub wyciągnięte","Utrzymaj — oddychaj"],tips:["💡 Ćwiczenie gimnastyczne","⚠️ Dół pleców przy podłodze!","🎯 Zacznij od 10s i buduj czas"]},
+  {id:70,name:"Pallof Press",cat:"brzuch",type:"strength",em:"🎯",diff:2,sets:3,reps:"10/stronę",rest:"60s",muscles:["Skośne brzucha","Core (anty-rotacja)"],steps:["Stań bokiem do wyciągu","Chwyć linkę przy klatce","Wyciskaj przed siebie","Wróć powoli — nie obracaj"],tips:["💡 Anty-rotacyjny core","⚠️ Nie rotuj tułowiem","🎯 Core napięty przez cały czas"]},
+  {id:71,name:"Dragon Flag",cat:"brzuch",type:"strength",em:"🐉",diff:5,sets:3,reps:"5–8",rest:"90s",muscles:["Core cały","Stabilizatory"],steps:["Leżysz trzymając ławkę","Unieś całe ciało w linii","Powoli opuszczaj","Zatrzymaj tuż nad ławką"],tips:["💡 Elitarne ćwiczenie core","⚠️ Zacznij od partial range","🎯 Bruce Lee robił to"]},
+  {id:72,name:"Toes to Bar",cat:"brzuch",type:"strength",em:"🏗️",diff:4,sets:3,reps:"8–12",rest:"75s",muscles:["Core","Zginacze biodra","Chwyt"],steps:["Zwis na drążku","Unieś wyprostowane nogi do drążka","Kontroluj opuszczanie","Nie kołysaj"],tips:["💡 Core + siła chwytu","⚠️ Nie bujaj","🎯 Zacznij od kolan do klatki"]},
+  {id:73,name:"Thruster",cat:"cardio",type:"cardio",em:"🚀",diff:3,sets:4,reps:"10",rest:"75s",muscles:["Full Body"],steps:["Hantle przy ramionach","Zejdź do przysiadu","Wypchnij i wyciskaj nad głowę","Jedno płynne przejście"],tips:["💡 Full-body power move","⚠️ Użyj impetu z przysiadu","🎯 Bez przerwy między fazami"]},
+  {id:74,name:"Turkish Get-Up",cat:"cardio",type:"strength",em:"🌅",diff:4,sets:3,reps:"5/stronę",rest:"90s",muscles:["Full Body","Stabilizatory"],steps:["Leżysz z KB w górze","Wstań etapami","Roll → Bridge → Kneeling → Standing","Wróć tym samym torem"],tips:["💡 Kompletne ćwiczenie funkcjonalne","⚠️ Lekki ciężar na start","🎯 KB zawsze pionowo w górę"]},
+  {id:75,name:"Clean and Press",cat:"cardio",type:"cardio",em:"🏆",diff:4,sets:3,reps:"5–6",rest:"120s",muscles:["Full Body","Olimpijskie"],steps:["Sztanga na podłodze","Szybkie uniesienie do ramion","Natychmiast wyciskaj nad głowę","Opuść powoli"],tips:["💡 Wzorzec olimpijski","⚠️ Doskonała technika!","🎯 Zacznij bardzo lekko"]},
+  {id:76,name:"Rack Pull",cat:"plecy",type:"strength",em:"🔋",diff:3,sets:4,reps:"6–8",rest:"120s",muscles:["Górne plecy","Czworoboczny","Dolne plecy"],steps:["Sztanga w rack na wysokości kolan","Chwyć jak do martwego ciągu","Unieś do wyprostu","Ściśnij łopatki na górze"],tips:["💡 Buduje górne plecy","⚠️ Plecy prosto","🎯 Retrakcja łopatek"]},
+  {id:77,name:"Shrug ze sztangą",cat:"plecy",type:"strength",em:"🤷",diff:1,sets:3,reps:"12–15",rest:"60s",muscles:["Czworoboczny górny"],steps:["Sztanga przed sobą","Unoś barki ku uszom","Zatrzymaj 2s","Powoli opuść"],tips:["💡 Buduje trapezy","⚠️ Nie obracaj barkami","🎯 Tylko ruch w górę"]},
+  {id:78,name:"Inverted Row",cat:"plecy",type:"strength",em:"🔁",diff:2,sets:3,reps:"12–15",rest:"60s",muscles:["Środkowe plecy","Biceps"],steps:["Leżysz pod drążkiem","Chwyć nachwytem","Podciągaj klatkę do drążka","Powoli opuść"],tips:["💡 Skalowalne — kąt ciała","⚠️ Ciało w linii","🎯 Ściągaj łopatki"]},
+  {id:79,name:"Good Morning",cat:"plecy",type:"strength",em:"☀️",diff:3,sets:3,reps:"10–12",rest:"75s",muscles:["Dolne plecy","Dwugłowy","Pośladki"],steps:["Sztanga na ramionach","Pchaj biodra do tyłu","Pochyl tułów — plecy proste","Wróć do pionu"],tips:["💡 Dolne plecy + tył uda","⚠️ Nigdy z dużym ciężarem na starcie","🎯 Opanuj wzorzec najpierw"]},
+  {id:80,name:"Lateral Raise Machine",cat:"ramiona",type:"strength",em:"🤖",diff:1,sets:3,reps:"15",rest:"45s",muscles:["Środkowy deltoid"],steps:["Podłokietniki przy ramionach","Podnoś do linii barków","1s zatrzymanie","Powoli opuść 3s"],tips:["💡 Lepsza izolacja niż hantle","⚠️ Nie używaj impetu","🎯 Wolne tempo = spalanie"]},
+  {id:81,name:"Wrist Curl",cat:"ramiona",type:"strength",em:"🌀",diff:1,sets:3,reps:"20",rest:"30s",muscles:["Przedramię"],steps:["Przedramię na kolanie","Hantel podchwytem","Zginaj nadgarstek w dół i górę","Pełny zakres"],tips:["💡 Wzmacnia nadgarstki","⚠️ Tylko ruch nadgarstka","🎯 Można też odwrócony curl"]},
+  {id:82,name:"Jefferson Curl",cat:"stretch",type:"stretch",em:"🌿",diff:2,sets:3,reps:"5–8",rest:"45s",muscles:["Kręgosłup","Dwugłowy"],steps:["Stój na podwyższeniu z lekkim ciężarem","Powoli zwijaj kręgosłup od głowy","Opuść jak najniżej","Rozwijaj powoli"],tips:["💡 Kontrowersyjne ale skuteczne","⚠️ Bardzo lekki ciężar na start","🎯 Segmentowy ruch"]},
+  {id:83,name:"Scorpion Stretch",cat:"stretch",type:"stretch",em:"🦂",diff:2,sets:1,reps:"5/stronę",rest:"0",muscles:["Dolne plecy","Biodra","Rotatory"],steps:["Leżysz przodem, ramiona w bok","Unieś nogę i przeprowadź przez ciało","Dotknij do przeciwnej ręki","Wróć i zmień stronę"],tips:["💡 Mobilizacja rotacyjna","⚠️ Stopniowe zwiększanie zakresu","🎯 Płynny ruch"]},
+  {id:84,name:"Thread the Needle",cat:"stretch",type:"stretch",em:"🪡",diff:1,sets:1,reps:"30s/stronę",rest:"0",muscles:["Tylny deltoid","Górne plecy"],steps:["Czworaki","Jedną rękę pod ciałem","Barki opuszczają","Poczuj stretch między łopatkami"],tips:["💡 Dla kręgosłupa piersiowego","⚠️ Powolny ruch","🎯 Poczuj stretch między łopatkami"]},
+  {id:85,name:"Seated Forward Fold",cat:"stretch",type:"stretch",em:"🙇",diff:1,sets:1,reps:"60s",rest:"0",muscles:["Dwugłowy","Dolne plecy"],steps:["Siedź z wyprostowanymi nogami","Wyciągnij ramiona ku stopom","Grawitacja robi robotę","Relaksuj się na każdym oddechu"],tips:["💡 Klasyczny stretch","⚠️ Nie forsuj","🎯 Na wydechu trochę głębiej"]},
+  {id:86,name:"Lizard Pose",cat:"stretch",type:"stretch",em:"🦎",diff:2,sets:1,reps:"45s/stronę",rest:"0",muscles:["Biodra","Zginacze","Rotatory"],steps:["Długi wykrok z deski","Zewnętrzna stopa obok dłoni","Opuść biodro ku podłodze","Opcjonalnie zejdź na przedramiona"],tips:["💡 Głęboki stretch bioder","⚠️ Oddychaj — grawitacja robi robotę","🎯 Stopniowe pogłębianie"]},
+  {id:87,name:"Doorway Chest Stretch",cat:"stretch",type:"stretch",em:"🚪",diff:1,sets:1,reps:"45s/stronę",rest:"0",muscles:["Klatka","Przedni deltoid"],steps:["Stań w drzwiach","Oprzyj przedramię o framugę","Skręć tułów od ściany","Poczuj rozciągnięcie w klatce"],tips:["💡 Niweluje garb komputerowy","⚠️ Ruch powolny","🎯 Idealne po treningu klatki"]},
+  {id:88,name:"Glute Stretch Lying",cat:"stretch",type:"stretch",em:"🍑",diff:1,sets:1,reps:"45s/stronę",rest:"0",muscles:["Pośladki","Rotatory biodra"],steps:["Leżysz na plecach","Skrzyżuj jedną kostkę na kolanie drugiej","Chwyć za udo dolnej nogi","Przyciągaj do klatki"],tips:["💡 Figura-4 stretch","⚠️ Nie forsuj","🎯 Doskonałe po dniu nóg"]},
+  {id:89,name:"Lat Stretch",cat:"stretch",type:"stretch",em:"📏",diff:1,sets:1,reps:"30s/stronę",rest:"0",muscles:["Szeroki grzbietowy","Boczna klatka"],steps:["Chwyć drążek lub framugę","Zawieś się lekko","Pochyl na bok","Poczuj rozciągnięcie pod pachą"],tips:["💡 Doskonałe po treningu pleców","⚠️ Nie zawieszaj całej wagi","🎯 Głęboki wdech podczas rozciągania"]},
+  {id:90,name:"Rowing Machine",cat:"cardio",type:"cardio",em:"🚣",diff:2,sets:1,reps:"10–20 min",rest:"0",muscles:["Plecy","Nogi","Cardio"],steps:["Usiądź, nogi zgięte, pochyl do przodu","Ciągnij wiosło do klatki","Prostuj nogi i odchylaj tułów","Wróć do startu","Płynny ciągły ruch"],tips:["💡 Full-body cardio","⚠️ Forma ważniejsza niż siła","🎯 60% nogi, 30% tułów, 10% ramiona"]},
+  {id:91,name:"Jumping Jacks",cat:"cardio",type:"cardio",em:"⭐",diff:1,sets:3,reps:"1 min",rest:"30s",muscles:["Cardio","Koordynacja"],steps:["Stój wyprostowany","Wyskocz rozkładając nogi i ręce","Wróć do startu","Rytmiczne tempo"],tips:["💡 Prosta rozgrzewka","⚠️ Ląduj na palcach","🎯 Zwiększaj tempo"]},
+  {id:92,name:"Bear Crawl",cat:"cardio",type:"cardio",em:"🐻",diff:2,sets:3,reps:"20m",rest:"45s",muscles:["Core","Ramiona","Nogi","Koordynacja"],steps:["Czworaki, kolana 2cm nad podłogą","Przeciwległe ręka i noga","Ruszaj do przodu","Biodra nie za wysoko"],tips:["💡 Funkcjonalny ruch pełnego ciała","⚠️ Nie unoś bioder","🎯 Powoli dla kontroli"]},
+  {id:93,name:"Reverse Lunge",cat:"nogi",type:"strength",em:"↩️",diff:2,sets:3,reps:"12/noga",rest:"60s",muscles:["Czworogłowy","Pośladki"],steps:["Stój prosto","Cofnij nogę długim krokiem","Opuść kolano ku podłodze","Wróć pchając przednią nogą"],tips:["💡 Mniej obciążenia kolana niż wykrok w przód","⚠️ Tułów prosto","🎯 Kontroluj przez cały ruch"]},
+  {id:94,name:"Calf Raises Seated",cat:"nogi",type:"strength",em:"💺",diff:1,sets:4,reps:"15–20",rest:"45s",muscles:["Soleus (głęboka łydka)"],steps:["Usiądź z ciężarem na kolanach","Wspinaj się na palce","Zatrzymaj 2s","Pełne opuszczenie"],tips:["💡 Soleus aktywowany przy zgiętych kolanach","⚠️ Pełny zakres ruchu","🎯 Dużo serii i powtórzeń"]},
+  {id:95,name:"Zottman Curl",cat:"ramiona",type:"strength",em:"🔄",diff:2,sets:3,reps:"10–12",rest:"60s",muscles:["Biceps","Brachialis","Brachioradialis"],steps:["Podchwyt do góry","Na górze obróć do nachwytu","Opuść nachwytem","Obróć z powrotem"],tips:["💡 4 mięśnie w jednym ruchu","⚠️ Powolne opuszczanie nachwytem","🎯 Pełny zakres każdej fazy"]},
+  {id:96,name:"Incline Dumbbell Curl",cat:"ramiona",type:"strength",em:"📚",diff:2,sets:3,reps:"10–12",rest:"75s",muscles:["Biceps (izolacja)"],steps:["Usiądź na skosie 45–60°","Hantle zwisają luźno","Uginaj z pełnego rozciągnięcia","Ściśnij na górze"],tips:["💡 Maksymalne rozciągnięcie bicepsa","⚠️ Nie wahaj tułowiem","🎯 Izolacja przez pozycję"]},
+  {id:97,name:"Seated Dumbbell Press",cat:"ramiona",type:"strength",em:"🪑",diff:2,sets:3,reps:"10–12",rest:"75s",muscles:["Deltoid","Triceps"],steps:["Siedź z oparciem","Hantle przy uszach","Wyciskaj nad głowę","Powoli opuść"],tips:["💡 Stabilniejsze niż stojąc","⚠️ Plecy oparte o oparcie","🎯 Pełne prostowanie na górze"]},
+  {id:98,name:"Landmine Press",cat:"klatka",type:"strength",em:"💣",diff:2,sets:3,reps:"10/stronę",rest:"75s",muscles:["Klatka","Deltoid","Triceps"],steps:["Koniec sztangi w rogu","Chwyć jedną ręką","Wyciskaj ukośnie w górę","Powoli opuść"],tips:["💡 Dobry przy problemach z barkiem","⚠️ Ruch ukośny — nie pionowy","🎯 Dla niestabilnych barków"]},
+  {id:99,name:"Hex Press",cat:"klatka",type:"strength",em:"⬡",diff:2,sets:3,reps:"10–12",rest:"75s",muscles:["Klatka wewnętrzna","Triceps"],steps:["Hantle dotykające się","Wyciskaj z ciągłym kontaktem","Napięcie przez cały zakres","Kontrolowane opuszczanie"],tips:["💡 Środek klatki","⚠️ Stały kontakt hantli","🎯 Ściskaj hantle przez cały czas"]},
+  {id:100,name:"Crossover Wyciąg",cat:"klatka",type:"strength",em:"✂️",diff:2,sets:3,reps:"12–15",rest:"60s",muscles:["Klatka izolacja","Przedni deltoid"],steps:["Pośrodku wyciągów","Chwyć linki, lekko nachyl tułów","Krzyżuj łukiem do dołu","Ściśnij na końcu"],tips:["💡 Idealne wykończeniowe","⚠️ Nie skręcaj tułowia","🎯 Slow tempo, czuj każde włókno"]},
+  {id:101,name:"Sissy Squat",cat:"nogi",type:"strength",em:"🏛️",diff:3,sets:3,reps:"10–15",rest:"75s",muscles:["Czworogłowy izolacja"],steps:["Lekki chwyt dla równowagi","Pochyl do tyłu odchylając piszczele","Opadaj ku podłodze","Kolana ku przodowi"],tips:["💡 Ekstremalna izolacja kwadry","⚠️ Duże obciążenie kolana — ostrożnie","🎯 Zacznij bez ciężaru"]},
+  {id:102,name:"Broad Jump",cat:"cardio",type:"cardio",em:"🦁",diff:2,sets:4,reps:"8",rest:"60s",muscles:["Nogi","Wybuchowość"],steps:["Lekko ugięte kolana","Zamach rąk do tyłu","Wyskocz do przodu maksymalnie","Miękkie lądowanie"],tips:["💡 Moc wybuchowa","⚠️ Miękkie lądowanie","🎯 Maksymalna odległość"]},
+  {id:103,name:"Jump Rope",cat:"cardio",type:"cardio",em:"🪢",diff:2,sets:5,reps:"1 min",rest:"30s",muscles:["Łydki","Cardio","Koordynacja"],steps:["Końce linki w dłoniach","Skacz na palcach","Nadgarstki kręcą linkę","Ląduj miękko"],tips:["💡 Świetne cardio low-impact","⚠️ Ląduj miękko","🎯 Buduj tempo stopniowo"]},
+  {id:104,name:"Sled Push",cat:"cardio",type:"cardio",em:"🛷",diff:3,sets:4,reps:"20m",rest:"90s",muscles:["Nogi","Core","Cardio"],steps:["Pochyl się z rękoma na saniu","Pchaj odpychając się nogami","Niski środek ciężkości","Krótkie szybkie kroki"],tips:["💡 Brutalne cardio siłowe","⚠️ Całe ciało","🎯 Nie podciągaj bioder"]},
+  {id:105,name:"Bear Hug Squat",cat:"nogi",type:"strength",em:"🐻",diff:2,sets:3,reps:"15",rest:"60s",muscles:["Czworogłowy","Pośladki","Przywodziciele"],steps:["Obejmij ciężki ciężar przed sobą","Stopy szeroko","Opuść do przysiadu","Wypchnij do góry"],tips:["💡 Angażuje całe nogi","⚠️ Plecy prosto","🎯 Głęboki siad"]},
+  {id:106,name:"Cable Hip Hinge",cat:"nogi",type:"strength",em:"⚙️",diff:2,sets:3,reps:"12",rest:"60s",muscles:["Pośladki","Dwugłowy uda"],steps:["Dolny wyciąg z pasem na bioder","Pchaj biodra do przodu","Wyprostuj do stania","Powoli wróć"],tips:["💡 Izolacja wzorca hip hinge","⚠️ Nie używaj pleców","🎯 Poczuj pośladki"]},
+  {id:107,name:"Windmill",cat:"brzuch",type:"strength",em:"🌬️",diff:3,sets:2,reps:"8/stronę",rest:"60s",muscles:["Skośne brzucha","Core","Biodra"],steps:["KB jedną ręką w górze","Nogi szeroko","Opuszczaj drugą dłoń do podłogi","Oczy na KB cały czas"],tips:["💡 Rotacyjna siła","⚠️ Zacznij bez ciężaru","🎯 Kontrola przez cały ruch"]},
+  {id:108,name:"Copenhagen Plank",cat:"brzuch",type:"strength",em:"🇩🇰",diff:4,sets:3,reps:"20–30s/stronę",rest:"60s",muscles:["Przywodziciele","Core boczny"],steps:["Leżysz bokiem","Górna noga na ławce","Unieś biodra do deski bocznej","Dolna noga wolna lub dotykająca"],tips:["💡 Najlepsza izolacja przywodzicieli","⚠️ Biodra do przodu","🎯 Zacznij z dolną nogą na podłodze"]}
+];
+
+/* ═══════════════════════════════════════════════
+   PLANS DATA
+═══════════════════════════════════════════════ */
+const PLANS = {
+  mass: {
+    name:'MASS BUILDER', days:['Klatka & Triceps','Plecy & Biceps','Dzień wolny','Nogi','Ramiona & Barki','Full Body','Dzień wolny'],
+    exercises:{0:[1,2,3,5,19,23],1:[9,10,11,12,13,17,18],2:[],3:[25,26,27,28,29,30,31],4:[20,21,22,80,60],5:[41,48,74,73],6:[]}
+  },
+  shred: {
+    name:'FAT SHRED', days:['HIIT Cardio','Upper Body','HIIT Cardio','Lower Body','HIIT Cardio','Full Body HIIT','Dzień wolny'],
+    exercises:{0:[41,42,43,46,91],1:[1,10,17,19,24],2:[47,103,102,44,45],3:[25,26,29,31,64],4:[41,42,73,92,48],5:[75,74,48,41,43],6:[]}
+  },
+  power: {
+    name:'POWER CORE', days:['Siła dolna','Siła górna','Core & Mobilność','Full Power','Dzień wolny','Dzień wolny','Dzień wolny'],
+    exercises:{0:[9,25,29,65,31],1:[1,10,20,17,76],2:[33,38,39,67,70,49,50],3:[74,75,48,41,30],4:[],5:[],6:[]}
+  },
+  beginners: {
+    name:'BEGINNERS START', days:['Full Body A','Dzień wolny','Full Body B','Dzień wolny','Full Body C','Dzień wolny','Dzień wolny'],
+    exercises:{0:[4,26,33,43,52],2:[1,25,34,37,49],4:[10,28,35,43,56],1:[],3:[],5:[],6:[]}
+  }
+};
+
+/* ═══════════════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════════════ */
+let currentEx = null;
+let prevScreen = 'home';
+let currentCat = 'all';
+let poseDetector = null;
+let poseLoaded = false;
+let videoStream = null;
+let rafId = null;
+let timerInterval = null;
+let repCount = 0, setCount = 1, seconds = 0;
+let paused = false, recording = false;
+let lastLM = null, smoothLM = null;
+let obStep = 0;
+let fbIndex = 0, frameCount = 0;
+const AVATAR_COLORS = ['#6b1a2b','#8b2a3a','#c49b50','#4a1528','#d4823a','#7a1535','#3a1020','#5a2535'];
+
+/* ═══════════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════════ */
+function authTab(t) {
+  document.querySelectorAll('.auth-tab').forEach((el,i)=>el.classList.toggle('on',i===(t==='login'?0:1)));
+  document.getElementById('panel-login').classList.toggle('on', t==='login');
+  document.getElementById('panel-register').classList.toggle('on', t==='register');
+}
+
+async function doLogin() {
+  const email = document.getElementById('l-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('l-pass').value;
+  if(!email||!pass) return toast('Wypełnij wszystkie pola','err');
+  setAuthLoading(true);
+  try {
+    await fbAuth.signInWithEmailAndPassword(email, pass);
+    // onAuthStateChanged zajmie się resztą
+  } catch(e) {
+    setAuthLoading(false);
+    const msg = e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential'
+      ? 'Błędny email lub hasło' : 'Błąd logowania — spróbuj ponownie';
+    toast(msg, 'err');
+  }
+}
+
+async function doRegister() {
+  const name  = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('r-pass').value;
+  const pass2 = document.getElementById('r-pass2').value;
+  if(!name||!email||!pass) return toast('Wypełnij wszystkie pola','err');
+  if(pass.length < 6)      return toast('Hasło min. 6 znaków','err');
+  if(pass !== pass2)       return toast('Hasła nie są zgodne','err');
+  setAuthLoading(true);
+  try {
+    const cred = await fbAuth.createUserWithEmailAndPassword(email, pass);
+    const uid  = cred.user.uid;
+    const initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    // Wyślij email weryfikacyjny
+    await cred.user.sendEmailVerification({
+      url: window.location.href,
+      handleCodeInApp: false
+    });
+    // Zapisz dane użytkownika w Firestore
+    await DB.createUserDoc(uid, {
+      name, email, initials,
+      avatarColor: AVATAR_COLORS[0],
+      onboardingDone: false,
+      workouts: [], favorites: [], logs: {},
+      plan: 'mass', goals: ['muscle'],
+      equipment: ['barbell','dumbbell'],
+      age: '', weight: '', height: '',
+      streak: 0, lastWorkout: null, aiScores: [],
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast('Konto utworzone! Sprawdź email i potwierdź adres 📧','ok');
+    setTimeout(()=>startOnboarding(), 600);
+  } catch(e) {
+    setAuthLoading(false);
+    const msg = e.code === 'auth/email-already-in-use'
+      ? 'Ten email jest już zajęty'
+      : e.code === 'auth/invalid-email'
+      ? 'Nieprawidłowy format emaila'
+      : 'Błąd rejestracji — spróbuj ponownie';
+    toast(msg, 'err');
+  }
+}
+
+async function demoLogin() {
+  setAuthLoading(true);
+  try {
+    // Zaloguj jako demo — stałe konto testowe
+    await fbAuth.signInWithEmailAndPassword('demo@ironform.app', 'demo123456');
+  } catch(e) {
+    // Konto demo nie istnieje — utwórz je
+    try {
+      const cred = await fbAuth.createUserWithEmailAndPassword('demo@ironform.app', 'demo123456');
+      await DB.createUserDoc(cred.user.uid, {
+        name:'Demo Atleta', email:'demo@ironform.app',
+        initials:'DA', avatarColor: AVATAR_COLORS[0],
+        onboardingDone: true,
+        workouts:[1,2,3,4,5,6,7], favorites:[1,9,25,41],
+        logs:{
+          '1':[{date:today(),weight:80,reps:10,sets:4}],
+          '9':[{date:today(),weight:120,reps:6,sets:4}]
+        },
+        plan:'mass', goals:['muscle','strength'],
+        equipment:['barbell','dumbbell','machine'],
+        age:'28', weight:'82', height:'180',
+        streak:7, lastWorkout:today(), aiScores:[88,92,75,95,82],
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch(e2) {
+      setAuthLoading(false);
+      toast('Błąd konta demo','err');
+    }
+  }
+}
+
+function setAuthLoading(on) {
+  const btns = document.querySelectorAll('.auth-panel .btn');
+  btns.forEach(b => { b.disabled = on; b.style.opacity = on ? '.6' : '1'; });
+}
+
+async function doLogout() {
+  await fbAuth.signOut();
+  _currentUser = null;
+  _userData    = null;
+  goTo('auth');
+  toast('Do zobaczenia!','ok');
+}
+
+async function doForgotPassword() {
+  const email = document.getElementById('l-email').value.trim().toLowerCase();
+  if(!email) return toast('Wpisz email powyżej','err');
+  try {
+    await fbAuth.sendPasswordResetEmail(email);
+    toast('Link do resetu wysłany na email 📧','ok');
+  } catch(e) {
+    toast('Nie znaleziono konta z tym emailem','err');
+  }
+}
+
+async function afterLogin(firebaseUser) {
+  _currentUser = firebaseUser;
+  // Pobierz dane z Firestore
+  const data = await DB.fetchUserData(firebaseUser.uid);
+  if(!data) {
+    // Brak danych — nowe konto przez Google lub coś poszło nie tak
+    toast('Błąd pobierania danych','err');
+    await fbAuth.signOut();
+    return;
+  }
+  setAuthLoading(false);
+  if(!data.onboardingDone) { startOnboarding(); return; }
+  initApp();
+  goTo('home');
+}
+
+/* ═══════════════════════════════════════════════
+   ONBOARDING
+═══════════════════════════════════════════════ */
+const OB_STEPS = [
+  {title:'Witaj w <span>IRONFORM</span>!',desc:'Kilka pytań pomoże nam spersonalizować Twoje treningi. Zajmie to tylko 2 minuty.',type:'intro'},
+  {title:'Jaki jest Twój <span>cel</span>?',desc:'Wybierz jeden lub więcej celów treningowych.',type:'goals',multi:true,opts:[{ic:'💪',t:'Budowanie masy',p:'Maksymalny przyrost mięśni',v:'muscle'},{ic:'🔥',t:'Spalanie tłuszczu',p:'Redukcja i rzeźba',v:'fat'},{ic:'⚡',t:'Siła',p:'Podnieś swoje rekordy',v:'strength'},{ic:'🏃',t:'Kondycja',p:'Poprawa wydolności',v:'cardio'},{ic:'🧘',t:'Mobilność',p:'Elastyczność i zdrowie',v:'mobility'},{ic:'⚖️',t:'Utrzymanie formy',p:'Aktywny tryb życia',v:'maintain'}]},
+  {title:'Twój <span>poziom</span>?',desc:'Na podstawie tego dopasuję trudność planów.',type:'level',multi:false,opts:[{ic:'🌱',t:'Początkujący',p:'Mniej niż rok treningu',v:'beginner'},{ic:'🌿',t:'Średniozaawansowany',p:'1–3 lata treningu',v:'intermediate'},{ic:'🌳',t:'Zaawansowany',p:'Ponad 3 lata treningu',v:'advanced'}]},
+  {title:'Dostępny <span>sprzęt</span>?',desc:'Pokażę ćwiczenia dopasowane do Twojej siłowni.',type:'equipment',multi:true,grid:true,opts:[{ic:'🏋️',t:'Sztanga',v:'barbell'},{ic:'🥊',t:'Hantle',v:'dumbbell'},{ic:'🔩',t:'Maszyny',v:'machine'},{ic:'🔔',t:'Kettlebells',v:'kettlebell'},{ic:'⬆️',t:'Drążek',v:'pullup'},{ic:'🏠',t:'Bez sprzętu',v:'bodyweight'}]},
+  {title:'Ile <span>dni</span> tygodniowo?',desc:'Ile razy w tygodniu możesz trenować?',type:'days'},
+  {title:'Podstawowe <span>dane</span>',desc:'Pomoże nam śledzić Twoje postępy.',type:'stats'},
+];
+
+let obSelections = {goals:[], level:'', equipment:[], days:4};
+
+function startOnboarding() {
+  obStep = 0;
+  obSelections = {goals:[], level:'intermediate', equipment:['barbell','dumbbell'], days:4};
+  renderObStep();
+  goTo('onboarding');
+}
+
+function renderObStep() {
+  const step = OB_STEPS[obStep];
+  // dots
+  const dots = document.getElementById('ob-dots');
+  dots.innerHTML = OB_STEPS.map((_,i)=>`<div class="ob-dot ${i===obStep?'on':''}"></div>`).join('');
+  document.getElementById('ob-step-label').textContent = `${obStep+1} / ${OB_STEPS.length}`;
+  document.getElementById('ob-next-btn').textContent = obStep===OB_STEPS.length-1 ? 'GOTOWY!' : 'DALEJ';
+
+  const body = document.getElementById('ob-body');
+  let html = `<div class="ob-title">${step.title}</div><div class="ob-desc">${step.desc}</div>`;
+
+  if(step.type==='intro') {
+    html += `<div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+      ${['🎯 Spersonalizowane plany treningowe','📹 Analiza postawy przez AI','📊 Śledzenie postępów i rekordów','💪 108 ćwiczeń z instrukcjami'].map(f=>`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border:1px solid var(--border2);border-radius:10px"><span style="font-size:18px">${f.split(' ')[0]}</span><span style="font-size:14px;color:var(--text2)">${f.slice(f.indexOf(' ')+1)}</span></div>`).join('')}
+    </div>`;
+  } else if(step.type==='goals'||step.type==='level') {
+    html += `<div class="ob-options" id="ob-opts">${step.opts.map(o=>{
+      const sel = step.multi ? obSelections.goals.includes(o.v) : obSelections.level===o.v;
+      return `<div class="ob-option ${sel?'sel':''}" onclick="obSelect('${step.type}','${o.v}',${step.multi})">
+        <div class="ob-option-ic">${o.ic}</div>
+        <div class="ob-option-txt"><h4>${o.t}</h4><p>${o.p}</p></div>
+        <div class="ob-check">${sel?'✓':''}</div>
+      </div>`;
+    }).join('')}</div>`;
+  } else if(step.type==='equipment') {
+    html += `<div class="ob-grid" id="ob-opts">${step.opts.map(o=>{
+      const sel = obSelections.equipment.includes(o.v);
+      return `<div class="ob-grid-item ${sel?'sel':''}" onclick="obSelect('equipment','${o.v}',true)">
+        <div class="ic">${o.ic}</div><h4>${o.t}</h4>
+      </div>`;
+    }).join('')}</div>`;
+  } else if(step.type==='days') {
+    html += `<div class="ob-slider-wrap">
+      <div class="ob-slider-row"><span style="font-size:14px;color:var(--text2)">Dni treningowe</span><span class="ob-slider-val" id="days-val">${obSelections.days}</span></div>
+      <input type="range" min="2" max="7" value="${obSelections.days}" oninput="obSelections.days=+this.value;document.getElementById('days-val').textContent=this.value">
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      ${['mass','shred','power','beginners'].map(p=>`<div onclick="obSelections.plan='${p}'" style="flex:1;min-width:140px;padding:12px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;text-align:center">${PLANS[p].name}</div>`).join('')}
+    </div>`;
+  } else if(step.type==='stats') {
+    html += `<div style="display:flex;flex-direction:column;gap:12px">
+      ${[['Wiek','age','number','25'],['Waga (kg)','weight','number','75'],['Wzrost (cm)','height','number','175']].map(([l,id,t,ph])=>`<div class="form-group"><label style="font-size:12px;color:var(--text2);font-weight:500">${l}</label><input class="inp" type="${t}" placeholder="${ph}" id="ob-${id}" value="${DB.getCurrentUser()?.[id]||''}" oninput="obStats.${id}=this.value"></div>`).join('')}
+    </div>`;
+  }
+  body.innerHTML = html;
+}
+
+const obStats = {age:'',weight:'',height:''};
+
+function obSelect(type, val, multi) {
+  if(type==='goals') {
+    if(multi) {
+      const idx = obSelections.goals.indexOf(val);
+      if(idx>-1) obSelections.goals.splice(idx,1); else obSelections.goals.push(val);
+    }
+  } else if(type==='level') { obSelections.level=val; }
+  else if(type==='equipment') {
+    const idx = obSelections.equipment.indexOf(val);
+    if(idx>-1) obSelections.equipment.splice(idx,1); else obSelections.equipment.push(val);
+  }
+  renderObStep();
+}
+
+function obNext() {
+  if(obStep < OB_STEPS.length-1) { obStep++; renderObStep(); }
+  else { finishOnboarding(); }
+}
+
+function skipOnboarding() { finishOnboarding(); }
+
+function finishOnboarding() {
+  DB.updateCurrentUser({
+    onboardingDone:true,
+    goals: obSelections.goals.length?obSelections.goals:['muscle'],
+    level: obSelections.level||'intermediate',
+    equipment: obSelections.equipment.length?obSelections.equipment:['barbell','dumbbell'],
+    plan: obSelections.plan||'mass',
+    trainingDays: obSelections.days,
+    age: obStats.age||document.getElementById('ob-age')?.value||'',
+    weight: obStats.weight||document.getElementById('ob-weight')?.value||'',
+    height: obStats.height||document.getElementById('ob-height')?.value||''
+  });
+  toast('Profil skonfigurowany!','ok');
+  initApp();
+  goTo('home');
+}
+
+/* ═══════════════════════════════════════════════
+   APP INIT
+═══════════════════════════════════════════════ */
+function initApp() {
+  const user = DB.getCurrentUser();
+  if(!user) return;
+  // Update home header
+  const av = document.getElementById('home-av');
+  av.textContent = user.initials||'IF';
+  av.style.background = user.avatarColor||'#c49b50';
+  av.style.color = '#000';
+  document.getElementById('home-name').textContent = user.name?.split(' ')[0]||'Atleta';
+  // Greeting
+  const h = new Date().getHours();
+  const g = h<12?'Dzień dobry':h<18?'Dzień dobry':'Dobry wieczór';
+  document.getElementById('greeting').textContent = g+', '+( user.name?.split(' ')[0]||'Atleta');
+  document.getElementById('hero-title').innerHTML = `Gotowy na<br><span>trening?</span>`;
+  // Stats
+  document.getElementById('hs-streak').textContent = user.streak||0;
+  document.getElementById('hs-total').textContent = (user.workouts||[]).length;
+  const avgScore = user.aiScores?.length ? Math.round(user.aiScores.reduce((a,b)=>a+b,0)/user.aiScores.length) : null;
+  document.getElementById('hs-score').textContent = avgScore ? avgScore+'%' : '—';
+  // Today plan
+  buildTodayCard(user);
+  // Cats
+  buildCats();
+  renderExList(EX);
+  buildPlanScreen(user);
+  buildProgressScreen(user);
+  buildProfileScreen(user);
+  buildAuthBars();
+}
+
+function buildTodayCard(user) {
+  const plan = PLANS[user.plan||'mass'];
+  const dayIdx = new Date().getDay(); // 0=Sun
+  const d = ((dayIdx===0?6:dayIdx-1)) % 7; // Mon=0
+  const dayName = plan.days[d];
+  const exIds = plan.exercises[d]||[];
+  document.getElementById('today-plan-name').textContent = dayName||'DZIEŃ WOLNY';
+  document.getElementById('today-plan-meta').textContent = plan.name + ' — Dzień '+(d+1);
+  const pills = document.getElementById('today-pills');
+  pills.innerHTML = exIds.slice(0,4).map(id=>{const ex=EX.find(e=>e.id===id); return ex?`<span class="today-pill">${ex.name.split(' ').slice(0,2).join(' ')}</span>`:''}).join('');
+}
+
+function buildCats() {
+  const row = document.getElementById('cats-row');
+  row.innerHTML = `<div class="cat-pill on" onclick="filterCat('all',this)">Wszystkie</div>` +
+    Object.entries(CATS).map(([k,v])=>`<div class="cat-pill" onclick="filterCat('${k}',this)">${v}</div>`).join('');
+}
+
+function filterCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  applyFilters();
+}
+
+function searchEx(q) { applyFilters(q); }
+
+function applyFilters(q='') {
+  let list = EX;
+  if(currentCat!=='all') list = list.filter(e=>e.cat===currentCat);
+  if(q) list = list.filter(e=>e.name.toLowerCase().includes(q.toLowerCase()));
+  renderExList(list);
+}
+
+function renderExList(list) {
+  const user = DB.getCurrentUser();
+  const favs = user?.favorites||[];
+  document.getElementById('ex-list').innerHTML = list.map(ex=>`
+    <div class="ex-card">
+      <div class="ex-em" style="color:var(--accent)">${getExIcon(ex)}</div>
+      <div class="ex-info" onclick="openEx(${ex.id})">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-meta">
+          <span class="chip ${TYPE_CHIP[ex.type]}">${TYPE_LBL[ex.type]}</span>
+          <span class="diff-dots">${[1,2,3,4].map(i=>`<span class="dd ${i<=ex.diff?'on':'off'}"></span>`).join('')}</span>
+        </div>
+      </div>
+      <button class="fav-btn ${favs.includes(ex.id)?'on':''}" onclick="quickFav(${ex.id},this)">♡</button>
+      <span class="ex-arrow" onclick="openEx(${ex.id})">›</span>
+    </div>`).join('');
+}
+
+function quickFav(id, btn) {
+  const user = DB.getCurrentUser();
+  if(!user) return;
+  const favs = user.favorites||[];
+  const idx = favs.indexOf(id);
+  if(idx>-1) favs.splice(idx,1); else favs.push(id);
+  DB.updateCurrentUser({favorites:favs});
+  btn.classList.toggle('on', favs.includes(id));
+  toast(favs.includes(id)?'Dodano do ulubionych':'Usunięto z ulubionych','ok');
+}
+
+/* ═══════════════════════════════════════════════
+   EXERCISE DETAIL
+═══════════════════════════════════════════════ */
+const CAT_NAMES = {klatka:'Klatka piersiowa',plecy:'Plecy',ramiona:'Ramiona & Biceps',nogi:'Nogi',brzuch:'Brzuch & Core',cardio:'Cardio',stretch:'Stretching'};
+
+function openEx(id) {
+  currentEx = EX.find(e=>e.id===id);
+  if(!currentEx) return;
+  const ex = currentEx;
+  const user = DB.getCurrentUser();
+  const favs = user?.favorites||[];
+  prevScreen = currentScreen;
+  document.getElementById('det-cat').textContent = CAT_NAMES[ex.cat]||ex.cat;
+  document.getElementById('det-name').textContent = ex.name;
+  document.getElementById('det-emoji').innerHTML = `<div style='color:var(--accent);width:56px;height:56px'>${getExIcon(ex)}</div>`;
+  document.getElementById('det-sets').textContent = ex.sets;
+  document.getElementById('det-reps').textContent = ex.reps;
+  document.getElementById('det-rest').textContent = ex.rest;
+  // PB
+  const logs = user?.logs?.[ex.id]||[];
+  const pb = logs.length ? Math.max(...logs.map(l=>l.weight||0)) : null;
+  document.getElementById('det-pb').textContent = pb ? pb+'kg' : '—';
+  // Fav
+  const favBtn = document.getElementById('fav-btn');
+  favBtn.textContent = favs.includes(ex.id) ? '❤️' : '♡';
+  favBtn.classList.toggle('on', favs.includes(ex.id));
+  // Steps
+  document.getElementById('steps-list').innerHTML = ex.steps.map((s,i)=>`<div class="step"><div class="step-n">${i+1}</div><div class="step-t">${s}</div></div>`).join('');
+  // Muscles
+  document.getElementById('muscles-list').innerHTML = ex.muscles.map((m,i)=>`<div class="mc ${i===0?'primary':''}">${m}</div>`).join('');
+  // Tips
+  document.getElementById('tips-list').innerHTML = ex.tips.map(t=>`<div class="tip"><div class="tip-ic">${t.slice(0,2)}</div><div class="tip-t">${t.slice(3)}</div></div>`).join('');
+  // Log history
+  renderLogHistory();
+  // Reset tabs
+  detTab('steps', document.querySelector('.dtab'));
+  goTo('ex-detail');
+}
+
+function detTab(t, el) {
+  document.querySelectorAll('.dtab').forEach(d=>d.classList.remove('on'));
+  document.querySelectorAll('.tab-body').forEach(b=>b.classList.remove('on'));
+  if(el) el.classList.add('on'); else document.querySelector('.dtab').classList.add('on');
+  document.getElementById('tab-'+t).classList.add('on');
+}
+
+function toggleFav() {
+  if(!currentEx) return;
+  const user = DB.getCurrentUser();
+  if(!user) return;
+  const favs = user.favorites||[];
+  const idx = favs.indexOf(currentEx.id);
+  if(idx>-1) favs.splice(idx,1); else favs.push(currentEx.id);
+  DB.updateCurrentUser({favorites:favs});
+  const btn = document.getElementById('fav-btn');
+  btn.textContent = favs.includes(currentEx.id) ? '❤️' : '♡';
+  btn.classList.toggle('on', favs.includes(currentEx.id));
+  toast(favs.includes(currentEx.id)?'Dodano do ulubionych':'Usunięto z ulubionych','ok');
+}
+
+function saveLog() {
+  const weight = parseFloat(document.getElementById('log-weight').value)||0;
+  const reps   = parseInt(document.getElementById('log-reps').value)||0;
+  const sets   = parseInt(document.getElementById('log-sets').value)||0;
+  if(!reps&&!sets) return toast('Wpisz powtórzenia lub serie','err');
+  const user = DB.getCurrentUser();
+  if(!user) return;
+  const logs = user.logs||{};
+  if(!logs[currentEx.id]) logs[currentEx.id]=[];
+  logs[currentEx.id].unshift({date:today(),weight,reps,sets,timestamp:Date.now()});
+  // Update workouts count & streak
+  const workouts = user.workouts||[];
+  workouts.push(currentEx.id);
+  // Update streak
+  let streak = user.streak||0;
+  const last = user.lastWorkout;
+  const todayStr = today();
+  if(last !== todayStr) {
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+    streak = (last===yesterday.toISOString().split('T')[0]) ? streak+1 : 1;
+  }
+  DB.updateCurrentUser({logs, workouts, streak, lastWorkout:todayStr});
+  toast('Seria zapisana!','ok');
+  document.getElementById('log-weight').value='';
+  document.getElementById('log-reps').value='';
+  document.getElementById('log-sets').value='';
+  renderLogHistory();
+  // Update det-pb
+  const updUser = DB.getCurrentUser();
+  const allLogs = updUser.logs?.[currentEx.id]||[];
+  const pb = allLogs.length ? Math.max(...allLogs.map(l=>l.weight||0)) : null;
+  document.getElementById('det-pb').textContent = pb ? pb+'kg' : '—';
+}
+
+function renderLogHistory() {
+  const user = DB.getCurrentUser();
+  const logs = user?.logs?.[currentEx?.id]||[];
+  const el = document.getElementById('log-history');
+  if(!logs.length) { el.innerHTML = `<div style="font-size:13px;color:var(--text3);text-align:center;padding:16px">Brak historii — zacznij trenować!</div>`; return; }
+  el.innerHTML = logs.slice(0,10).map(l=>`<div class="log-entry"><span class="log-entry-d">${l.date}</span><span class="log-entry-v">${l.sets||'?'} × ${l.reps||'?'} @ ${l.weight||0}kg</span></div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   CAMERA & MEDIAPIPE
+═══════════════════════════════════════════════ */
+const LM={NOSE:0,L_EAR:7,R_EAR:8,L_SHOULDER:11,R_SHOULDER:12,L_ELBOW:13,R_ELBOW:14,L_WRIST:15,R_WRIST:16,L_HIP:23,R_HIP:24,L_KNEE:25,R_KNEE:26,L_ANKLE:27,R_ANKLE:28,L_HEEL:29,R_HEEL:30,L_FOOT:31,R_FOOT:32};
+const CONNECTIONS=[[LM.L_SHOULDER,LM.R_SHOULDER],[LM.L_SHOULDER,LM.L_ELBOW],[LM.L_ELBOW,LM.L_WRIST],[LM.R_SHOULDER,LM.R_ELBOW],[LM.R_ELBOW,LM.R_WRIST],[LM.L_SHOULDER,LM.L_HIP],[LM.R_SHOULDER,LM.R_HIP],[LM.L_HIP,LM.R_HIP],[LM.L_HIP,LM.L_KNEE],[LM.L_KNEE,LM.L_ANKLE],[LM.R_HIP,LM.R_KNEE],[LM.R_KNEE,LM.R_ANKLE],[LM.L_ANKLE,LM.L_HEEL],[LM.L_HEEL,LM.L_FOOT],[LM.R_ANKLE,LM.R_HEEL],[LM.R_HEEL,LM.R_FOOT],[LM.NOSE,LM.L_SHOULDER],[LM.NOSE,LM.R_SHOULDER]];
+const KEY_JOINTS=new Set([LM.NOSE,LM.L_SHOULDER,LM.R_SHOULDER,LM.L_ELBOW,LM.R_ELBOW,LM.L_WRIST,LM.R_WRIST,LM.L_HIP,LM.R_HIP,LM.L_KNEE,LM.R_KNEE,LM.L_ANKLE,LM.R_ANKLE]);
+
+/* ═══════════════════════════════════════════════
+   KONFIGURACJA KAMERY PER ĆWICZENIE
+═══════════════════════════════════════════════ */
+
+// Dla każdego ćwiczenia: preferowana kamera i widok
+// front = przednia (selfie), back = tylna (statyw z boku)
+// view: 'front' = widzisz się en-face, 'side' = widzisz profil z boku
+const EX_CAM_CONFIG = {
+  // Klatka — wyciskanie leżąc, camera z przodu/góry, widok frontalny
+  1:{cam:'front',view:'front',tip:'Ustaw kamerę na statywie na wysokości klatki, po lewej stronie ławki, prostopadle do ciała.'},
+  2:{cam:'front',view:'front',tip:'Kamera z boku ławki, widoczne całe ciało — skos w górę.'},
+  3:{cam:'front',view:'front',tip:'Kamera na wysokości klatki z boku ławki.'},
+  4:{cam:'back', view:'side', tip:'Kamera z boku na wysokości bioder — widać całe ciało z profilu.'},
+  5:{cam:'back', view:'side', tip:'Kamera z boku na poziomie bioder, widoczne nogi i ramiona.'},
+  7:{cam:'front',view:'front',tip:'Kamera na podłodze, lekko z przodu — widać klatkę i łokcie.'},
+  // Plecy — martwy ciąg, wiosłowanie
+  9:{cam:'back', view:'side', tip:'📐 WAŻNE: Ustaw kamerę z BOKU (statyw 1m, wysokość bioder). Widok z profilu — jedyna pozycja wykrywająca zaokrąglenie pleców!'},
+  10:{cam:'front',view:'front',tip:'Kamera przed tobą na wysokości klatki — widoczna klatka i ramiona.'},
+  11:{cam:'back', view:'side', tip:'Kamera z boku na wysokości bioder — widać pochylenie tułowia i ruch ramienia.'},
+  12:{cam:'front',view:'front',tip:'Kamera przed tobą na maszynie.'},
+  13:{cam:'front',view:'front',tip:'Kamera z boku ławki — widać tułów i ruch łokcia.'},
+  14:{cam:'back', view:'side', tip:'Kamera z boku — widać kąt tułowia i pozycję bioder.'},
+  // Nogi
+  25:{cam:'back', view:'side', tip:'📐 WAŻNE: Kamera z BOKU (statyw 1m od ciebie, wysokość bioder). Widok z profilu wykrywa kolana i plecy przy przysiadu!'},
+  26:{cam:'back', view:'side', tip:'Kamera z boku na wysokości bioder — widać obie nogi podczas wykroku.'},
+  28:{cam:'front',view:'front',tip:'Kamera na podłodze lekko z boku — widać biodra i kolana.'},
+  29:{cam:'back', view:'side', tip:'Kamera z boku — widać pochylenie tułowia i zakres ruchu bioder.'},
+  30:{cam:'back', view:'side', tip:'Kamera z boku na wysokości bioder — widać obie nogi podczas split squat.'},
+  // Ramiona
+  17:{cam:'front',view:'front',tip:'Kamera przed tobą na wysokości klatki — widać łokcie i tułów.'},
+  18:{cam:'front',view:'front',tip:'Kamera przed tobą — sprawdza łokcie i tułów.'},
+  19:{cam:'front',view:'front',tip:'Kamera przed tobą na poziomie wyciągu.'},
+  20:{cam:'front',view:'front',tip:'Kamera z przodu na wysokości barków — widać zakres ruchu.'},
+  21:{cam:'front',view:'front',tip:'Kamera przed tobą — sprawdza symetrię ramion.'},
+  // Brzuch
+  33:{cam:'back', view:'side', tip:'Kamera z boku na podłodze — widać linię ciała (barki-biodra-kostki).'},
+  34:{cam:'back', view:'side', tip:'Kamera z boku na podłodze — widać ruch barków i bioder.'},
+  35:{cam:'back', view:'side', tip:'Kamera z boku na podłodze — widać kąt nóg i odcinek lędźwiowy.'},
+  40:{cam:'back', view:'side', tip:'Kamera z boku na podłodze — widać linię ciała.'},
+  // Cardio
+  41:{cam:'back', view:'side', tip:'Kamera z boku na statywie — widać pełny cykl ruchu burpee.'},
+  42:{cam:'back', view:'side', tip:'Kamera z boku — widać głębokość przysiadu i lądowanie.'},
+};
+
+// Ćwiczenia preferujące kamerę tylną (z boku/statyw)
+const BACK_CAM_EX = new Set([4,5,9,11,14,25,26,29,30,33,34,35,40,41,42]);
+// Ćwiczenia analizowane z widoku bocznego (profil)
+const SIDE_VIEW_EX = new Set([4,5,9,11,14,25,26,29,30,33,34,35,40,41,42,63,65,79]);
+
+let currentFacingMode = 'user'; // 'user'=przednia, 'environment'=tylna
+let detectedViewMode  = 'front'; // 'front' | 'side' — wykryte automatycznie
+
+function getPreferredCamera(exId) {
+  const cfg = EX_CAM_CONFIG[exId];
+  if(!cfg) return 'user';
+  return cfg.cam === 'back' ? 'environment' : 'user';
+}
+
+function getPreferredView(exId) {
+  const cfg = EX_CAM_CONFIG[exId];
+  return cfg ? cfg.view : 'front';
+}
+
+function getCamTip(exId) {
+  const cfg = EX_CAM_CONFIG[exId];
+  return cfg ? cfg.tip : null;
+}
+
+/* ── DETEKCJA WIDOKU BOCZNEGO ──────────────────
+   Jeśli kamera jest z boku: lewe i prawe ramię
+   mają bardzo zbliżone pozycje X (nakładają się).
+   Z przodu: są symetrycznie rozłożone (duży rozstaw X).
+─────────────────────────────────────────────── */
+function detectViewMode(lm) {
+  if(!lm) return 'front';
+  const ls = lm[LM.L_SHOULDER], rs = lm[LM.R_SHOULDER];
+  const lh = lm[LM.L_HIP],      rh = lm[LM.R_HIP];
+  if(ls.visibility < 0.5 || rs.visibility < 0.5) return detectedViewMode;
+
+  // Rozstaw barków w X — mały = widok z boku, duży = widok frontalny
+  const shoulderSpanX = Math.abs(ls.x - rs.x);
+  const hipSpanX      = lh.visibility > 0.5 && rh.visibility > 0.5
+    ? Math.abs(lh.x - rh.x) : shoulderSpanX;
+  const avgSpan = (shoulderSpanX + hipSpanX) / 2;
+
+  // Z przodu: span > 0.20 typowo. Z boku: span < 0.12
+  return avgSpan < 0.14 ? 'side' : 'front';
+}
+
+function startCamera() {
+  prevScreen = currentScreen;
+  goTo('cam-screen');
+
+  repCount=0; setCount=1; seconds=0; paused=false; recording=false;
+  resetRepState();
+
+  const exId   = currentEx?.id;
+  const camCfg = EX_CAM_CONFIG[exId] || {};
+  const tip    = getCamTip(exId);
+  const preferredView = camCfg.view || 'front';
+
+  // Ustaw preferowaną kamerę
+  currentFacingMode = getPreferredCamera(exId);
+
+  // Aktualizuj UI
+  document.getElementById('cam-ex-name').textContent = currentEx?.name?.toUpperCase() || 'ĆWICZENIE';
+  document.getElementById('rep-n').textContent = '0';
+  document.getElementById('set-n').textContent = '1';
+  document.getElementById('timer-n').textContent = '0:00';
+  document.getElementById('fb-text').textContent = 'Ustaw się przed kamerą…';
+  document.getElementById('fb-text').className = 'fb-text';
+  document.getElementById('score-n').textContent = '—';
+  document.getElementById('flip-lbl').textContent = currentFacingMode === 'user' ? 'TYLNA' : 'PRZEDNIA';
+  document.getElementById('view-badge').style.display = 'none';
+
+  // Wyświetl wskazówkę ustawienia kamery
+  const permTitle = document.getElementById('cam-perm-title');
+  const permDesc  = document.getElementById('cam-perm-desc');
+  const tipBox    = document.getElementById('cam-tip-box');
+  const tipText   = document.getElementById('cam-tip-text');
+
+  permTitle.textContent = 'KAMERA AI';
+  if(tip) {
+    tipBox.style.display = 'block';
+    tipText.textContent  = tip;
+    permDesc.textContent = preferredView === 'side'
+      ? '📐 To ćwiczenie wymaga widoku z boku. Ustaw telefon na statywie prostopadle do kierunku ruchu.'
+      : 'IRONFORM analizuje Twoją postawę w czasie rzeczywistym.';
+  } else {
+    tipBox.style.display = 'none';
+    permDesc.textContent = 'IRONFORM analizuje Twoją postawę w czasie rzeczywistym.';
+  }
+
+  document.getElementById('cam-perm').style.display = 'flex';
+
+  const hasAnalyzer = currentEx && EXERCISE_ANALYZERS[currentEx.id];
+  if(!hasAnalyzer && currentEx) {
+    setTimeout(() => toast('ℹ️ Brak analizatora dla tego ćwiczenia', 'err'), 1400);
+  }
+}
+
+async function reqCamera() {
+  const perm = document.getElementById('cam-perm');
+  perm.innerHTML = `<div class="ic" style="animation:none">🤖</div><h2>ŁADOWANIE AI</h2><p>Inicjalizuję MediaPipe Pose…</p><div class="loading-dots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>`;
+  await openStream(currentFacingMode);
+}
+
+async function openStream(facingMode) {
+  const perm = document.getElementById('cam-perm');
+  try {
+    // Zatrzymaj poprzedni stream
+    if(videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+
+    currentFacingMode = facingMode;
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    videoStream = stream;
+    const vid = document.getElementById('vid');
+    vid.srcObject = stream;
+
+    // Lustrzane odbicie tylko dla kamery przedniej
+    vid.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+
+    await new Promise(r => vid.onloadedmetadata = r);
+    vid.play();
+
+    await loadPose();
+    perm.style.display = 'none';
+    startAnalysis();
+    startTimer();
+
+    // Zaktualizuj przycisk flip
+    document.getElementById('flip-lbl').textContent = facingMode === 'user' ? 'TYLNA' : 'PRZEDNIA';
+
+  } catch(e) {
+    perm.innerHTML = `<div class="ic">❌</div><h2>BŁĄD KAMERY</h2><p>${e.message || 'Brak dostępu.'}</p><button class="btn btn-primary" style="width:200px;margin-top:8px" onclick="stopCamera()">WRÓĆ</button>`;
+  }
+}
+
+async function flipCamera() {
+  const next = currentFacingMode === 'user' ? 'environment' : 'user';
+  const wasAnalyzing = !!videoStream;
+  if(wasAnalyzing) {
+    // Zatrzymaj stary stream ale nie zatrzymuj analizy całkowicie
+    if(videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+    resetRepState(); // reset repsów przy zmianie kamery
+    await openStream(next);
+  }
+  toast(next === 'environment' ? '📷 Kamera tylna' : '🤳 Kamera przednia', 'ok');
+}
+
+async function loadPose() {
+  if(poseLoaded) return;
+  await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js');
+  return new Promise((res,rej)=>{
+    const pose=new Pose({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/pose/${f}`});
+    pose.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.4,minTrackingConfidence:.35});
+    pose.onResults(r=>{
+      if(!r.poseLandmarks){lastLM=null;return;}
+      lastLM=r.poseLandmarks;
+      const alpha=.5;
+      smoothLM=smoothLM?smoothLM.map((sm,i)=>({x:sm.x*(1-alpha)+lastLM[i].x*alpha,y:sm.y*(1-alpha)+lastLM[i].y*alpha,z:lastLM[i].z||0,visibility:lastLM[i].visibility})):lastLM.map(lm=>({...lm}));
+    });
+    pose.initialize().then(()=>{poseDetector=pose;poseLoaded=true;res();}).catch(rej);
+  });
+}
+
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)){res();return;}const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+
+function stopCamera() {
+  if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+  if(videoStream){ videoStream.getTracks().forEach(t=>t.stop()); videoStream=null; }
+  clearInterval(timerInterval); timerInterval=null;
+  lastLM=null; smoothLM=null; detectedViewMode='front';
+  document.getElementById('view-badge').style.display='none';
+  const perm=document.getElementById('cam-perm');
+  perm.style.display='flex';
+  perm.innerHTML=`
+    <div class="ic">📹</div>
+    <h2>KAMERA AI</h2>
+    <p>IRONFORM analizuje Twoją postawę w czasie rzeczywistym.</p>
+    <button class="btn btn-primary" style="width:200px;margin-top:8px" onclick="reqCamera()">WŁĄCZ KAMERĘ</button>`;
+  const cv=document.getElementById('pose-cv');
+  cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  goBack();
+}
+
+function toggleRec(){recording=!recording;const l=document.getElementById('rec-lbl');const b=document.getElementById('cam-rec');l.textContent=recording?'STOP':'REC';b.style.background=recording?'rgba(255,77,77,.4)':'rgba(255,77,77,.2)';}
+function togglePause(){paused=!paused;document.getElementById('pause-btn').textContent=paused?'▶':'⏸';}
+
+function startTimer(){clearInterval(timerInterval);timerInterval=setInterval(()=>{if(!paused){seconds++;const m=Math.floor(seconds/60),s=seconds%60;document.getElementById('timer-n').textContent=`${m}:${s.toString().padStart(2,'0')}`;}},1000);}
+
+/* ═══════════════════════════════════════════════
+   BIOMECHANICS ENGINE v2 — analiza per ćwiczenie
+   ─────────────────────────────────────────────
+   Każde ćwiczenie ma własny analizator który:
+   1. Mierzy kąty stawów w czasie rzeczywistym
+   2. Śledzi fazę ruchu (góra/dół/środek)
+   3. Wykrywa konkretne błędy biomechaniczne
+   4. Daje feedback TYLKO gdy ruch jest aktywny
+   ─────────────────────────────────────────────
+   Ćwiczenia z pełną analizą (15):
+   Przysiad, Martwy ciąg, Wykrok, Glute Bridge,
+   Pompki, Wyciskanie, Dips, Podciąganie,
+   Wiosłowanie, Curl bicepsa, Wyciskanie żołnierskie,
+   Plank, Crunch, Leg Raise, Burpee
+═══════════════════════════════════════════════ */
+
+/* ── GEOMETRIA ── */
+function jointAngle(A, B, C) {
+  const v1 = { x: A.x - B.x, y: A.y - B.y };
+  const v2 = { x: C.x - B.x, y: C.y - B.y };
+  const dot = v1.x*v2.x + v1.y*v2.y;
+  const mag = Math.sqrt((v1.x**2+v1.y**2)*(v2.x**2+v2.y**2));
+  if(mag < 1e-6) return 180;
+  return Math.round(Math.acos(Math.max(-1, Math.min(1, dot/mag))) * 180 / Math.PI);
+}
+
+function lmPt(lm, i) { return { x: lm[i].x, y: lm[i].y, v: lm[i].visibility }; }
+function visible(lm, ...ids) { return ids.every(i => lm[i] && lm[i].visibility > 0.45); }
+
+// Kąt nachylenia tułowia od pionu (0° = pionowo, 90° = poziomo)
+function torsoAngle(lm) {
+  if(!visible(lm, LM.L_SHOULDER, LM.L_HIP) && !visible(lm, LM.R_SHOULDER, LM.R_HIP)) return null;
+  const sx = visible(lm, LM.L_SHOULDER, LM.R_SHOULDER) ? (lm[LM.L_SHOULDER].x + lm[LM.R_SHOULDER].x)/2 : lm[LM.L_SHOULDER]?.x || lm[LM.R_SHOULDER]?.x;
+  const sy = visible(lm, LM.L_SHOULDER, LM.R_SHOULDER) ? (lm[LM.L_SHOULDER].y + lm[LM.R_SHOULDER].y)/2 : lm[LM.L_SHOULDER]?.y || lm[LM.R_SHOULDER]?.y;
+  const hx = visible(lm, LM.L_HIP, LM.R_HIP) ? (lm[LM.L_HIP].x + lm[LM.R_HIP].x)/2 : lm[LM.L_HIP]?.x || lm[LM.R_HIP]?.x;
+  const hy = visible(lm, LM.L_HIP, LM.R_HIP) ? (lm[LM.L_HIP].y + lm[LM.R_HIP].y)/2 : lm[LM.L_HIP]?.y || lm[LM.R_HIP]?.y;
+  const dx = sx - hx, dy = sy - hy;
+  return Math.round(Math.atan2(Math.abs(dx), Math.abs(dy)) * 180 / Math.PI);
+}
+
+// Średni kąt kolana (L i P)
+function kneeAngle(lm) {
+  let angles = [];
+  if(visible(lm, LM.L_HIP, LM.L_KNEE, LM.L_ANKLE))
+    angles.push(jointAngle(lmPt(lm,LM.L_HIP), lmPt(lm,LM.L_KNEE), lmPt(lm,LM.L_ANKLE)));
+  if(visible(lm, LM.R_HIP, LM.R_KNEE, LM.R_ANKLE))
+    angles.push(jointAngle(lmPt(lm,LM.R_HIP), lmPt(lm,LM.R_KNEE), lmPt(lm,LM.R_ANKLE)));
+  return angles.length ? Math.round(angles.reduce((a,b)=>a+b)/angles.length) : null;
+}
+
+// Średni kąt łokcia
+function elbowAngle(lm) {
+  let angles = [];
+  if(visible(lm, LM.L_SHOULDER, LM.L_ELBOW, LM.L_WRIST))
+    angles.push(jointAngle(lmPt(lm,LM.L_SHOULDER), lmPt(lm,LM.L_ELBOW), lmPt(lm,LM.L_WRIST)));
+  if(visible(lm, LM.R_SHOULDER, LM.R_ELBOW, LM.R_WRIST))
+    angles.push(jointAngle(lmPt(lm,LM.R_SHOULDER), lmPt(lm,LM.R_ELBOW), lmPt(lm,LM.R_WRIST)));
+  return angles.length ? Math.round(angles.reduce((a,b)=>a+b)/angles.length) : null;
+}
+
+// Kąt biodra (hip hinge)
+function hipAngle(lm) {
+  let angles = [];
+  if(visible(lm, LM.L_SHOULDER, LM.L_HIP, LM.L_KNEE))
+    angles.push(jointAngle(lmPt(lm,LM.L_SHOULDER), lmPt(lm,LM.L_HIP), lmPt(lm,LM.L_KNEE)));
+  if(visible(lm, LM.R_SHOULDER, LM.R_HIP, LM.R_KNEE))
+    angles.push(jointAngle(lmPt(lm,LM.R_SHOULDER), lmPt(lm,LM.R_HIP), lmPt(lm,LM.R_KNEE)));
+  return angles.length ? Math.round(angles.reduce((a,b)=>a+b)/angles.length) : null;
+}
+
+/* ── BUFOR RUCHU ── */
+const MOTION_BUF_SIZE = 30;
+let motionBuffer = [];
+
+function pushMotionFrame(lm) {
+  const avg = (...ids) => {
+    const vis = ids.filter(i => visible(lm, i));
+    if(!vis.length) return null;
+    return vis.reduce((s, i) => s + lm[i].y, 0) / vis.length;
+  };
+  const avgX = (...ids) => {
+    const vis = ids.filter(i => visible(lm, i));
+    if(!vis.length) return null;
+    return vis.reduce((s, i) => s + lm[i].x, 0) / vis.length;
+  };
+  motionBuffer.push({
+    wrists_y:    avg(LM.L_WRIST, LM.R_WRIST),
+    elbows_y:    avg(LM.L_ELBOW, LM.R_ELBOW),
+    shoulders_y: avg(LM.L_SHOULDER, LM.R_SHOULDER),
+    hips_y:      avg(LM.L_HIP, LM.R_HIP),
+    knees_y:     avg(LM.L_KNEE, LM.R_KNEE),
+    ankles_y:    avg(LM.L_ANKLE, LM.R_ANKLE),
+    hips_x:      avgX(LM.L_HIP, LM.R_HIP),
+    ts: Date.now()
+  });
+  if(motionBuffer.length > MOTION_BUF_SIZE) motionBuffer.shift();
+}
+
+function motionAmplitude(channel) {
+  const vals = motionBuffer.map(f => f[channel]).filter(v => v !== null);
+  if(vals.length < 8) return 0;
+  return Math.max(...vals) - Math.min(...vals);
+}
+
+// Per-ćwiczenie config: [kanał, threshold]
+const MOTION_CFG = {
+  squat:    ['knees_y',     0.022],
+  deadlift: ['hips_y',      0.025],
+  pushup:   ['shoulders_y', 0.014],
+  bench:    ['wrists_y',    0.010],
+  pullup:   ['wrists_y',    0.028],
+  row:      ['elbows_y',    0.014],
+  ohp:      ['wrists_y',    0.022],
+  curl:     ['wrists_y',    0.010],
+  dips:     ['shoulders_y', 0.018],
+  lunge:    ['knees_y',     0.018],
+  glute:    ['hips_y',      0.016],
+  plank:    ['hips_y',      0.003],
+  crunch:   ['shoulders_y', 0.010],
+  legraise: ['knees_y',     0.022],
+  burpee:   ['hips_y',      0.038],
+};
+const EX_MOTION_TYPE = {
+  25:'squat',61:'squat',66:'squat',101:'squat',42:'squat',73:'squat',
+  9:'deadlift',29:'deadlift',63:'deadlift',79:'deadlift',
+  26:'lunge',30:'lunge',93:'lunge',
+  28:'glute',
+  4:'pushup',7:'pushup',48:'pushup',
+  1:'bench',2:'bench',3:'bench',99:'bench',98:'bench',
+  5:'dips',60:'dips',
+  10:'pullup',78:'pullup',12:'pullup',
+  11:'row',13:'row',16:'row',
+  17:'curl',18:'curl',57:'curl',58:'curl',95:'curl',96:'curl',
+  20:'ohp',22:'ohp',97:'ohp',80:'ohp',
+  33:'plank',68:'plank',40:'plank',
+  34:'crunch',36:'crunch',67:'crunch',
+  35:'legraise',
+  41:'burpee',
+};
+
+function bodyMoving(threshold) {
+  if(motionBuffer.length < 8) return false;
+  // Jeśli brak threshold — użyj per-ćwiczenie konfiguracji
+  if(threshold === undefined) {
+    const mtype = EX_MOTION_TYPE[currentEx?.id];
+    const cfg = mtype ? MOTION_CFG[mtype] : null;
+    if(cfg) return motionAmplitude(cfg[0]) > cfg[1];
+    // Fallback: sprawdź wszystkie kanały
+    const channels = ['wrists_y','elbows_y','hips_y','knees_y','shoulders_y'];
+    return Math.max(...channels.map(c => motionAmplitude(c))) > 0.018;
+  }
+  const channels = ['wrists_y','elbows_y','hips_y','knees_y','shoulders_y'];
+  return Math.max(...channels.map(c => motionAmplitude(c))) > threshold;
+}
+
+function motionLevel() {
+  const mtype = EX_MOTION_TYPE[currentEx?.id];
+  const cfg = mtype ? MOTION_CFG[mtype] : null;
+  if(cfg) return Math.min(1, motionAmplitude(cfg[0]) / cfg[1]);
+  const channels = ['wrists_y','elbows_y','hips_y','knees_y','shoulders_y'];
+  return Math.min(1, Math.max(...channels.map(c => motionAmplitude(c))) / 0.06);
+}
+
+/* ── MASZYNA STANÓW REP ── */
+let repState = { phase:'idle', min:999, max:0, lastRepTime:0 };
+
+function resetRepState() {
+  repState = { phase:'idle', min:999, max:0, lastRepTime:0 };
+  motionBuffer = [];
+}
+
+function tickRep(signal, thrDown, thrUp, invertSignal = false) {
+  // invertSignal = true gdy "dół" to DUŻY kąt (np. hip hinge w martwym ciągu)
+  if(signal === null) return;
+  const s = invertSignal ? -signal : signal;
+  const down = invertSignal ? -thrDown : thrDown;
+  const up   = invertSignal ? -thrUp   : thrUp;
+  const now  = Date.now();
+
+  if((repState.phase === 'idle' || repState.phase === 'up') && s < down) {
+    repState.phase = 'down';
+    repState.min   = s;
+  }
+  if(repState.phase === 'down') {
+    repState.min = Math.min(repState.min, s);
+    if(s > up && now - repState.lastRepTime > 700 && (up - repState.min) > 15) {
+      repState.phase = 'up';
+      repState.lastRepTime = now;
+      repCount++;
+      const maxR = currentEx ? (parseInt(currentEx.reps) || 12) : 12;
+      if(repCount >= maxR) {
+        repCount = 0;
+        setCount = Math.min(setCount + 1, currentEx ? currentEx.sets : 4);
+        document.getElementById('set-n').textContent = setCount;
+      }
+      document.getElementById('rep-n').textContent = repCount;
+      repState.min = 999;
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════
+   ANALIZATORY PER ĆWICZENIE
+   Każdy zwraca: { signal, issues[], score, text, cls }
+══════════════════════════════════════════════ */
+
+// ── PRZYSIAD ──────────────────────────────────
+function analyzeSquat(lm) {
+  const issues = []; let score = 100;
+  const ka = kneeAngle(lm);
+  const ta = torsoAngle(lm);
+  if(ka === null) return null;
+
+  // Stoisz prosto (> 165°) i nie wykryto ruchu — nie oceniaj
+  if(ka > 165 && repState.phase === 'idle') {
+    return { signal: ka, issues: [], score: 0, phase: `Zacznij przysiad — kolana: ${ka}°` };
+  }
+
+  // Licznik repsów: dół < 110°, góra > 160°
+  tickRep(ka, 110, 160);
+
+  // 1. Valgus kolan (zapadanie do środka) — tylko podczas ruchu w dół
+  if(repState.phase === 'down' || repState.phase === 'up') {
+    // Valgus — znormalizowany do szerokości barków
+    const shoulderW = visible(lm, LM.L_SHOULDER, LM.R_SHOULDER)
+      ? Math.abs(lm[LM.L_SHOULDER].x - lm[LM.R_SHOULDER].x) : 0.3;
+    const valgusThreshold = shoulderW * 0.25; // 25% szerokości barków
+
+    if(visible(lm, LM.L_HIP, LM.L_KNEE, LM.L_ANKLE)) {
+      const midHA = (lm[LM.L_HIP].x + lm[LM.L_ANKLE].x) / 2;
+      if(Math.abs(lm[LM.L_KNEE].x - midHA) > valgusThreshold) {
+        score -= 22; issues.push('Lewe kolano zapada — pchaj na zewnątrz');
+      }
+    }
+    if(visible(lm, LM.R_HIP, LM.R_KNEE, LM.R_ANKLE)) {
+      const midHA = (lm[LM.R_HIP].x + lm[LM.R_ANKLE].x) / 2;
+      if(Math.abs(lm[LM.R_KNEE].x - midHA) > valgusThreshold) {
+        score -= 22; issues.push('Prawe kolano zapada — pchaj na zewnątrz');
+      }
+    }
+  }
+  // 2. Głębokość — tylko w dole, nie gdy wstaje
+  if(repState.phase === 'down' && ka > 125) {
+    score -= 14; issues.push(`Głębiej — kąt ${ka}°, cel poniżej 110°`);
+  }
+  // 3. Plecy
+  if(ta !== null && ta > 45 && repState.phase !== 'idle') {
+    score -= 15; issues.push('Prostuj plecy — za duże pochylenie');
+  }
+  // 4. Symetria bioder — znormalizowana
+  if(visible(lm, LM.L_HIP, LM.R_HIP)) {
+    const hipW = Math.abs(lm[LM.L_HIP].x - lm[LM.R_HIP].x) || 0.2;
+    if(Math.abs(lm[LM.L_HIP].y - lm[LM.R_HIP].y) > hipW * 0.25) {
+      score -= 10; issues.push('Biodra nierówne');
+    }
+  }
+
+  const phase = repState.phase === 'down' ? `↓ Schodź (${ka}°)` : repState.phase === 'up' ? `↑ Wstań (${ka}°)` : `Gotowy — kąt: ${ka}°`;
+  return { signal: ka, issues, score, phase };
+}
+
+// ── MARTWY CIĄG ──────────────────────────────
+function analyzeDeadlift(lm) {
+  const issues = []; let score = 100;
+  const ha = hipAngle(lm);
+  const ta = torsoAngle(lm);
+  if(ha === null) return null;
+
+  // Licznik: dół = tułów pochylony (ha < 90°), góra = wyprost (ha > 160°)
+  tickRep(ha, 90, 160);
+
+  // 1. Zaokrąglenie pleców — kąt tułowia
+  if(ta !== null) {
+    if(ta > 60) { score -= 25; issues.push('⚠️ Plecy zaokrąglone — STOP!'); }
+    else if(ta > 40) { score -= 12; issues.push('Wyprostuj plecy bardziej'); }
+  }
+  // 2. Kolana — nie mogą wyjeżdżać za bardzo do przodu
+  if(visible(lm, LM.L_KNEE, LM.L_ANKLE) && visible(lm, LM.R_KNEE, LM.R_ANKLE)) {
+    const lKneeAnkle = lm[LM.L_KNEE].x - lm[LM.L_ANKLE].x;
+    const rKneeAnkle = lm[LM.R_KNEE].x - lm[LM.R_ANKLE].x;
+    if(Math.abs(lKneeAnkle) > 0.08 || Math.abs(rKneeAnkle) > 0.08) {
+      score -= 10; issues.push('Kolana za bardzo do przodu');
+    }
+  }
+  // 3. Symetria barków
+  if(visible(lm, LM.L_SHOULDER, LM.R_SHOULDER)) {
+    if(Math.abs(lm[LM.L_SHOULDER].y - lm[LM.R_SHOULDER].y) > 0.05) { score -= 10; issues.push('Barki nierówne'); }
+  }
+
+  const phase = repState.phase === 'down' ? `↓ Pochylenie (${ha}°)` : `↑ Wyprost (${ha}°)`;
+  return { signal: ha, issues, score, phase };
+}
+
+// ── POMPKI ────────────────────────────────────
+function analyzePushup(lm) {
+  const issues = []; let score = 100;
+  const ea = elbowAngle(lm);
+  if(ea === null) return null;
+
+  tickRep(ea, 80, 150);
+
+  // 1. Linia ciała — barki, biodra, kostki w linii
+  if(visible(lm, LM.L_SHOULDER, LM.L_HIP, LM.L_ANKLE)) {
+    const bodyLine = jointAngle(lmPt(lm,LM.L_SHOULDER), lmPt(lm,LM.L_HIP), lmPt(lm,LM.L_ANKLE));
+    if(bodyLine < 160) { score -= 20; issues.push('Biodra za wysoko — opuść'); }
+    if(bodyLine > 200) { score -= 15; issues.push('Biodra za nisko — unieś'); }
+  }
+  // 2. Zakres ruchu
+  if(repState.phase === 'down' && ea > 95) { score -= 12; issues.push('Schodź niżej — klatka do podłogi'); }
+  // 3. Symetria łokci — znormalizowana do szerokości barków
+  if(visible(lm, LM.L_ELBOW, LM.R_ELBOW, LM.L_SHOULDER, LM.R_SHOULDER)) {
+    const sw = Math.abs(lm[LM.L_SHOULDER].x - lm[LM.R_SHOULDER].x) || 0.3;
+    if(Math.abs(lm[LM.L_ELBOW].y - lm[LM.R_ELBOW].y) > sw * 0.2) {
+      score -= 10; issues.push('Łokcie nierówne');
+    }
+  }
+  // 4. Łokcie nie odchodzą za daleko od ciała (> 60° = błąd)
+  if(visible(lm, LM.L_SHOULDER, LM.L_ELBOW)) {
+    const elbowFlare = Math.abs(lm[LM.L_ELBOW].x - lm[LM.L_SHOULDER].x);
+    if(elbowFlare > 0.15) { score -= 12; issues.push('Łokcie odchodzą za daleko od ciała'); }
+  }
+
+  const phase = repState.phase === 'down' ? `↓ Opuść (${ea}°)` : `↑ Wypchnij (${ea}°)`;
+  return { signal: ea, issues, score, phase };
+}
+
+// ── WYCISKANIE (KLATKA) ──────────────────────
+function analyzeBenchPress(lm) {
+  const issues = []; let score = 100;
+  const ea = elbowAngle(lm);
+  if(ea === null) return null;
+
+  tickRep(ea, 80, 155);
+
+  // 1. Symetria obu łokci (kluczowa przy wyciskaniu)
+  if(visible(lm, LM.L_ELBOW, LM.R_ELBOW)) {
+    const asym = Math.abs(lm[LM.L_ELBOW].y - lm[LM.R_ELBOW].y);
+    if(asym > 0.05) { score -= 18; issues.push(`Asymetria łokci — L wyżej o ${Math.round(asym*100)}%`); }
+  }
+  // 2. Zakres ruchu — kąt łokcia w dole
+  if(repState.phase === 'down' && ea > 100) { score -= 12; issues.push('Opuść niżej — pełny zakres'); }
+  // 3. Symetria nadgarstków (czy obie ręce na tym samym poziomie)
+  if(visible(lm, LM.L_WRIST, LM.R_WRIST)) {
+    const wAsym = Math.abs(lm[LM.L_WRIST].y - lm[LM.R_WRIST].y);
+    if(wAsym > 0.06) { score -= 10; issues.push('Wyrównaj pozycję nadgarstków'); }
+  }
+
+  const phase = repState.phase === 'down' ? `↓ Opuść (${ea}°)` : `↑ Wyciskaj (${ea}°)`;
+  return { signal: ea, issues, score, phase };
+}
+
+// ── CURL BICEPSA ──────────────────────────────
+function analyzeCurl(lm) {
+  const issues = []; let score = 100;
+  const ea = elbowAngle(lm);
+  if(ea === null) return null;
+
+  // Ramiona wyprostowane i brak fazy ruchu — czekaj
+  if(ea > 160 && repState.phase === 'idle') {
+    return { signal: ea, issues: [], score: 0, phase: `Zacznij uginanie — kąt łokcia: ${ea}°` };
+  }
+
+  tickRep(ea, 60, 155);
+
+  // 1. Łokcie przy ciele — znormalizowane do długości ramienia
+  const armLen = visible(lm, LM.L_SHOULDER, LM.L_WRIST)
+    ? Math.abs(lm[LM.L_SHOULDER].y - lm[LM.L_WRIST].y) : 0.35;
+  const driftThreshold = armLen * 0.30; // 30% długości ramienia
+
+  if(visible(lm, LM.L_SHOULDER, LM.L_ELBOW)) {
+    const drift = Math.abs(lm[LM.L_ELBOW].x - lm[LM.L_SHOULDER].x);
+    if(drift > driftThreshold) { score -= 22; issues.push('Lewy łokieć odpycha od ciała'); }
+  }
+  if(visible(lm, LM.R_SHOULDER, LM.R_ELBOW)) {
+    const drift = Math.abs(lm[LM.R_ELBOW].x - lm[LM.R_SHOULDER].x);
+    if(drift > driftThreshold) { score -= 22; issues.push('Prawy łokieć odpycha od ciała'); }
+  }
+  // 2. Bujanie tułowiem
+  const ta = torsoAngle(lm);
+  if(ta !== null && ta > 15) { score -= 20; issues.push('Bujasz tułowiem — użyj mniej ciężaru'); }
+  // 3. Pełny skurcz na górze
+  if(repState.phase === 'down' && ea > 75) { score -= 12; issues.push(`Ugnij więcej — kąt: ${ea}°, cel: <60°`); }
+  // 4. Pełne prostowanie na dole
+  if(repState.phase === 'up' && ea < 150) { score -= 10; issues.push(`Wyprostuj całkowicie — kąt: ${ea}°`); }
+
+  const phase = repState.phase === 'down' ? `↓ Ugnij (${ea}°)` : `↑ Prostuj (${ea}°)`;
+  return { signal: ea, issues, score, phase };
+}
+
+// ── WYCISKANIE ŻOŁNIERSKIE ────────────────────
+function analyzeOHP(lm) {
+  const issues = []; let score = 100;
+  const ea = elbowAngle(lm);
+  if(ea === null) return null;
+
+  tickRep(ea, 85, 160);
+
+  // 1. Nadmierne przeprostowanie pleców (łuk w dole)
+  const ta = torsoAngle(lm);
+  if(ta !== null && ta > 20) { score -= 18; issues.push('Nie wyginaj pleców w łuk — napnij core'); }
+  // 2. Symetria obu ramion
+  if(visible(lm, LM.L_WRIST, LM.R_WRIST)) {
+    if(Math.abs(lm[LM.L_WRIST].y - lm[LM.R_WRIST].y) > 0.07) { score -= 15; issues.push('Wyrównaj wysokość rąk'); }
+  }
+  // 3. Zakres — czy w pełni prostuje ramiona na górze
+  if(repState.phase === 'up' && ea < 150) { score -= 10; issues.push('Wypchnij do pełnego wyprostu'); }
+  // 4. Głowa do przodu (szyja)
+  if(visible(lm, LM.NOSE, LM.L_SHOULDER)) {
+    const headFwd = lm[LM.NOSE].x - lm[LM.L_SHOULDER].x;
+    if(Math.abs(headFwd) > 0.12) { score -= 8; issues.push('Głowa prosto — nie wysuwaj'); }
+  }
+
+  const phase = repState.phase === 'down' ? `↓ Opuść (${ea}°)` : `↑ Wyciskaj (${ea}°)`;
+  return { signal: ea, issues, score, phase };
+}
+
+// ── PODCIĄGANIE NA DRĄŻKU ─────────────────────
+function analyzePullup(lm) {
+  const issues = []; let score = 100;
+  const ea = elbowAngle(lm);
+  if(ea === null) return null;
+
+  // Zwis = łokcie proste (>160), góra = zgięte (<70)
+  tickRep(ea, 70, 155);
+
+  // 1. Symetria — kluczowa przy podciąganiu
+  if(visible(lm, LM.L_ELBOW, LM.R_ELBOW)) {
+    const asym = Math.abs(lm[LM.L_ELBOW].y - lm[LM.R_ELBOW].y);
+    if(asym > 0.06) { score -= 15; issues.push('Podciągasz asymetrycznie'); }
+  }
+  // 2. Bujanie — biodra nie powinny się kołysać
+  const hipAmp = motionAmplitude('hips_x');
+  if(hipAmp > 0.05) { score -= 15; issues.push('Nie kołysaj się — statyczne biodra'); }
+  // 3. Zakres — czy dochodzi brodą ponad drążek (wrist_y < shoulder_y)
+  if(visible(lm, LM.L_WRIST, LM.L_SHOULDER)) {
+    if(repState.phase === 'down' && lm[LM.L_WRIST].y > lm[LM.L_SHOULDER].y + 0.05) {
+      score -= 12; issues.push('Podciągnij wyżej — broda nad drążek');
+    }
+  }
+  // 4. Pełny zwis na dole
+  if(repState.phase === 'up' && ea < 150) { score -= 8; issues.push('Pełny zwis na dole — prostuj ramiona'); }
+
+  const phase = repState.phase === 'down' ? `↓ Podciągaj (${ea}°)` : `↑ Opuszczaj (${ea}°)`;
+  return { signal: ea, issues, score, phase };
+}
+
+// ── WIOSŁOWANIE ────────────────────────────────
+function analyzeRow(lm) {
+  const issues = []; let score = 100;
+  const ea = elbowAngle(lm);
+  const ta = torsoAngle(lm);
+  if(ea === null) return null;
+
+  tickRep(ea, 65, 145);
+
+  // 1. Kąt pochylenia tułowia — powinien być 30–60°
+  if(ta !== null) {
+    if(ta < 25) { score -= 15; issues.push('Pochyl tułów bardziej do przodu'); }
+    if(ta > 65) { score -= 12; issues.push('Tułów za bardzo poziomy — zbyt duże ryzyko'); }
+  }
+  // 2. Zaokrąglenie pleców — znormalizowane do długości tułowia
+  if(visible(lm, LM.L_SHOULDER, LM.L_HIP)) {
+    const torsoLen = Math.abs(lm[LM.L_SHOULDER].y - lm[LM.L_HIP].y) || 0.3;
+    const roundDist = Math.abs(lm[LM.L_SHOULDER].x - lm[LM.L_HIP].x);
+    if(roundDist > torsoLen * 0.45) { score -= 18; issues.push('Wyprostuj plecy — nie zaokrąglaj'); }
+  }
+  // 3. Przyciąganie do klatki — łokieć powinien cofać się do tyłu
+  if(repState.phase === 'down' && ea > 90) { score -= 10; issues.push('Przyciągnij łokieć bliżej klatki'); }
+  // 4. Symetria (dla wiosłowania oburącz)
+  if(visible(lm, LM.L_ELBOW, LM.R_ELBOW)) {
+    if(Math.abs(lm[LM.L_ELBOW].y - lm[LM.R_ELBOW].y) > 0.07) { score -= 8; issues.push('Wyrównaj łokcie'); }
+  }
+
+  const phase = repState.phase === 'down' ? `↓ Przyciągaj (${ea}°)` : `↑ Prostuj (${ea}°)`;
+  return { signal: ea, issues, score, phase };
+}
+
+// ── DIPS ──────────────────────────────────────
+function analyzeDips(lm) {
+  const issues = []; let score = 100;
+  const ea = elbowAngle(lm);
+  if(ea === null) return null;
+
+  tickRep(ea, 85, 155);
+
+  // 1. Pochylenie tułowia — decyduje czy bardziej klatka czy triceps
+  const ta = torsoAngle(lm);
+  if(ta !== null && ta < 15) { score -= 8; issues.push('Pochyl się bardziej do przodu dla klatki'); }
+  // 2. Głębokość — ramiona równolegle do podłogi
+  if(repState.phase === 'down' && ea > 95) { score -= 15; issues.push('Schodź niżej — ramiona równolegle'); }
+  // 3. Nie za głęboko (ryzyko barku)
+  if(repState.phase === 'down' && ea < 65) { score -= 12; issues.push('Zbyt głęboko — ryzyko kontuzji barku'); }
+  // 4. Symetria barków
+  if(visible(lm, LM.L_SHOULDER, LM.R_SHOULDER)) {
+    if(Math.abs(lm[LM.L_SHOULDER].y - lm[LM.R_SHOULDER].y) > 0.055) { score -= 10; issues.push('Barki nierówne — wyrównaj'); }
+  }
+
+  const phase = repState.phase === 'down' ? `↓ Opuść (${ea}°)` : `↑ Wyciskaj (${ea}°)`;
+  return { signal: ea, issues, score, phase };
+}
+
+// ── WYKROK ────────────────────────────────────
+function analyzeLunge(lm) {
+  const issues = []; let score = 100;
+  // Używamy kąta PRZEDNIEGO kolana (mniejszy kąt)
+  let ka = null;
+  if(visible(lm, LM.L_HIP, LM.L_KNEE, LM.L_ANKLE)) {
+    const la = jointAngle(lmPt(lm,LM.L_HIP), lmPt(lm,LM.L_KNEE), lmPt(lm,LM.L_ANKLE));
+    if(ka === null || la < ka) ka = la;
+  }
+  if(visible(lm, LM.R_HIP, LM.R_KNEE, LM.R_ANKLE)) {
+    const ra = jointAngle(lmPt(lm,LM.R_HIP), lmPt(lm,LM.R_KNEE), lmPt(lm,LM.R_ANKLE));
+    if(ka === null || ra < ka) ka = ra;
+  }
+  if(ka === null) return null;
+
+  tickRep(ka, 100, 155);
+
+  // 1. Kolano nie wyjeżdża za palce stóp
+  if(visible(lm, LM.L_KNEE, LM.L_ANKLE)) {
+    const kneeOverToe = lm[LM.L_ANKLE].x - lm[LM.L_KNEE].x;
+    if(Math.abs(kneeOverToe) < 0.02) { score -= 15; issues.push('Lewe kolano za bardzo do przodu'); }
+  }
+  if(visible(lm, LM.R_KNEE, LM.R_ANKLE)) {
+    const kneeOverToe = lm[LM.R_KNEE].x - lm[LM.R_ANKLE].x;
+    if(Math.abs(kneeOverToe) < 0.02) { score -= 15; issues.push('Prawe kolano za bardzo do przodu'); }
+  }
+  // 2. Tułów pionowy
+  const ta = torsoAngle(lm);
+  if(ta !== null && ta > 20) { score -= 12; issues.push('Wyprostuj tułów — nie chyl się'); }
+  // 3. Głębokość
+  if(repState.phase === 'down' && ka > 115) { score -= 10; issues.push('Schodź niżej — tylne kolano do podłogi'); }
+
+  const phase = repState.phase === 'down' ? `↓ Schodź (${ka}°)` : `↑ Wstań (${ka}°)`;
+  return { signal: ka, issues, score, phase };
+}
+
+// ── GLUTE BRIDGE ──────────────────────────────
+function analyzeGluteBridge(lm) {
+  const issues = []; let score = 100;
+  // Sygnał: kąt biodra (barki-biodra-kolano)
+  const ha = hipAngle(lm);
+  if(ha === null) return null;
+
+  // Dół = leżysz (ha ~ 180°), góra = biodra w górze (ha ~ 100°)
+  tickRep(ha, 115, 165, true); // invertSignal
+
+  // 1. Symetria bioder w górze
+  if(visible(lm, LM.L_HIP, LM.R_HIP)) {
+    const tilt = Math.abs(lm[LM.L_HIP].y - lm[LM.R_HIP].y);
+    if(tilt > 0.04) { score -= 15; issues.push('Biodra nierówne — wyrównaj'); }
+  }
+  // 2. Czy biodra są wystarczająco wysoko (pełne napięcie pośladków)
+  if(repState.phase === 'down' && ha > 140) { score -= 12; issues.push('Unoś biodra wyżej — ściśnij pośladki'); }
+  // 3. Kolana zgięte pod ~90°
+  const ka = kneeAngle(lm);
+  if(ka !== null && (ka < 70 || ka > 120)) { score -= 10; issues.push('Ustaw kolana pod kątem 90°'); }
+
+  const phase = repState.phase === 'down' ? `↑ Unoś biodra` : `↓ Opuść`;
+  return { signal: ha, issues, score, phase };
+}
+
+// ── PLANK ─────────────────────────────────────
+function analyzePlank(lm) {
+  const issues = []; let score = 100;
+
+  // Plank wymaga że ciało jest poziome — jeśli stoisz pionowo, score = 0
+  if(visible(lm, LM.L_SHOULDER, LM.L_HIP)) {
+    const shoulderY = lm[LM.L_SHOULDER].y;
+    const hipY      = lm[LM.L_HIP].y;
+    const ankleY    = visible(lm, LM.L_ANKLE) ? lm[LM.L_ANKLE].y : null;
+
+    // W pionie: biodra są wyraźnie niżej niż barki (y rośnie w dół)
+    // W poziomie: biodra, barki i kostki są na podobnej wysokości Y
+    const verticalDiff = Math.abs(hipY - shoulderY);
+    if(verticalDiff > 0.25) {
+      // Stoisz pionowo — to nie jest plank
+      return { signal: 100, issues: ['Połóż się w pozycję deski — nie stój'], score: 0, phase: 'Przyjmij pozycję planku' };
+    }
+  }
+
+  // 1. Linia ciała — barki, biodra, kostki w jednej linii
+  if(visible(lm, LM.L_SHOULDER, LM.L_HIP, LM.L_ANKLE)) {
+    const bodyLine = jointAngle(lmPt(lm,LM.L_SHOULDER), lmPt(lm,LM.L_HIP), lmPt(lm,LM.L_ANKLE));
+    if(bodyLine < 158) { score -= 25; issues.push('Biodra za wysoko — opuść'); }
+    if(bodyLine > 200) { score -= 25; issues.push('Biodra za nisko — unieś'); }
+  }
+  // 2. Głowa — nie opuszczaj głowy
+  if(visible(lm, LM.NOSE, LM.L_SHOULDER)) {
+    const headDrop = lm[LM.NOSE].y - lm[LM.L_SHOULDER].y;
+    if(headDrop > 0.08) { score -= 15; issues.push('Głowa za nisko — patrz w dół'); }
+    if(headDrop < -0.06) { score -= 10; issues.push('Nie unoś głowy — neutralna szyja'); }
+  }
+  // 3. Symetria barków
+  if(visible(lm, LM.L_SHOULDER, LM.R_SHOULDER)) {
+    if(Math.abs(lm[LM.L_SHOULDER].y - lm[LM.R_SHOULDER].y) > 0.05) { score -= 12; issues.push('Barki nierówne — wyrównaj'); }
+  }
+  // 4. Nie ugięte kolana
+  const ka = kneeAngle(lm);
+  if(ka !== null && ka < 155) { score -= 15; issues.push('Wyprostuj nogi w kolanach'); }
+
+  return { signal: 100, issues, score, phase: `Utrzymaj pozycję` };
+}
+
+// ── CRUNCH ────────────────────────────────────
+function analyzeCrunch(lm) {
+  const issues = []; let score = 100;
+  // Sygnał: kąt tułowia (barki-biodra-kolana)
+  const ha = hipAngle(lm);
+  if(ha === null) return null;
+
+  // Dół = leżysz (ha~180°), góra = skurcz (ha < 130°)
+  tickRep(ha, 130, 165, true);
+
+  // 1. Nie ciągnij za szyję — głowa swobodna
+  if(visible(lm, LM.NOSE, LM.L_SHOULDER, LM.R_SHOULDER)) {
+    const headFwd = lm[LM.NOSE].y - (lm[LM.L_SHOULDER].y + lm[LM.R_SHOULDER].y) / 2;
+    if(headFwd < -0.05 && repState.phase === 'down') { score -= 15; issues.push('Nie ciągnij za głowę — odciąż szyję'); }
+  }
+  // 2. Czy unosi barki (nie głowę) — barki powinny się unosić
+  if(repState.phase === 'down' && ha > 150) { score -= 12; issues.push('Unoś barki — nie tylko głowę'); }
+  // 3. Stopy na podłodze
+  if(visible(lm, LM.L_ANKLE, LM.L_KNEE)) {
+    const kneeAnkDiff = Math.abs(lm[LM.L_ANKLE].y - lm[LM.L_KNEE].y);
+    if(kneeAnkDiff < 0.02) { score -= 8; issues.push('Utrzymaj kolana zgięte pod 90°'); }
+  }
+
+  const phase = repState.phase === 'down' ? `↑ Unoś (${ha}°)` : `↓ Opuść (${ha}°)`;
+  return { signal: ha, issues, score, phase };
+}
+
+// ── LEG RAISE ────────────────────────────────
+function analyzeLegRaise(lm) {
+  const issues = []; let score = 100;
+  // Sygnał: pozycja Y kolan (im wyżej tym mniejsze Y w MP)
+  if(!visible(lm, LM.L_KNEE, LM.R_KNEE)) return null;
+  const kneeY = (lm[LM.L_KNEE].y + lm[LM.R_KNEE].y) / 2;
+
+  // Dół = nogi nisko (duże kneeY), góra = nogi w górze (małe kneeY)
+  // Skala: ~0.8 = nogi leżą, ~0.3 = nogi pionowo
+  const signal = kneeY * 180; // skaluj do pseudo-kątów
+  tickRep(signal, 100, 145);
+
+  // 1. Dół pleców przyklejony do podłogi
+  if(visible(lm, LM.L_HIP, LM.L_SHOULDER)) {
+    const hipShoulderDiff = lm[LM.L_HIP].y - lm[LM.L_SHOULDER].y;
+    if(hipShoulderDiff > 0.3 && kneeY > 0.6) { score -= 15; issues.push('Dociśnij dół pleców do podłogi'); }
+  }
+  // 2. Nogi nie kładź całkowicie na dole
+  if(repState.phase === 'up' && kneeY > 0.75) { score -= 10; issues.push('Nie kładź nóg — utrzymaj napięcie'); }
+  // 3. Nogi proste
+  const ka = kneeAngle(lm);
+  if(ka !== null && ka < 140) { score -= 10; issues.push('Prostuj nogi bardziej'); }
+
+  const phase = repState.phase === 'down' ? `↑ Unoś nogi` : `↓ Opuść nogi`;
+  return { signal, issues, score, phase };
+}
+
+// ── BURPEE ────────────────────────────────────
+function analyzeBurpee(lm) {
+  const issues = []; let score = 100;
+  // Sygnał: pozycja Y bioder (wysoko = stoisz, nisko = pozycja pompki)
+  if(!visible(lm, LM.L_HIP, LM.R_HIP)) return null;
+  const hipY = (lm[LM.L_HIP].y + lm[LM.R_HIP].y) / 2 * 180;
+
+  tickRep(hipY, 90, 145);
+
+  // 1. W fazie pompki — linia ciała
+  if(repState.phase === 'down') {
+    if(visible(lm, LM.L_SHOULDER, LM.L_HIP, LM.L_ANKLE)) {
+      const bodyLine = jointAngle(lmPt(lm,LM.L_SHOULDER), lmPt(lm,LM.L_HIP), lmPt(lm,LM.L_ANKLE));
+      if(bodyLine < 155) { score -= 15; issues.push('Utrzymaj linię ciała w fazie pompki'); }
+    }
+  }
+  // 2. Intensywność — burpee musi być dynamiczne
+  const amp = Math.max(motionAmplitude('hips_y'), motionAmplitude('shoulders_y'));
+  if(amp < 0.04) { score -= 20; issues.push('Za wolne — zwiększ intensywność'); }
+
+  const phase = repState.phase === 'down' ? '↓ Pompka / Deska' : '↑ Skok w górę';
+  return { signal: hipY, issues, score, phase };
+}
+
+/* ══════════════════════════════════════════════
+   DISPATCHER — wybiera analizator wg ID ćwiczenia
+══════════════════════════════════════════════ */
+// Mapowanie ID ćwiczenia → analizator
+const EXERCISE_ANALYZERS = {
+  // Przysiad i warianty
+  25: analyzeSquat, 61: analyzeSquat, 30: analyzeLunge, 66: analyzeSquat, 101: analyzeSquat,
+  // Martwy ciąg i warianty
+  9: analyzeDeadlift, 29: analyzeDeadlift, 63: analyzeDeadlift, 79: analyzeDeadlift,
+  // Nogi inne
+  26: analyzeLunge, 93: analyzeLunge, 28: analyzeGluteBridge,
+  // Pompki
+  4: analyzePushup, 5: analyzePushup, 7: analyzePushup, 48: analyzePushup, 98: analyzeBenchPress,
+  // Wyciskanie klatka
+  1: analyzeBenchPress, 2: analyzeBenchPress, 99: analyzeBenchPress,
+  // Dips
+  5: analyzeDips, 60: analyzeDips,
+  // Podciąganie
+  10: analyzePullup, 78: analyzePullup,
+  // Wiosłowanie i plecy
+  11: analyzeRow, 13: analyzeRow, 12: analyzePullup, 16: analyzeRow,
+  // Curl bicepsa i ramiona
+  17: analyzeCurl, 18: analyzeCurl, 57: analyzeCurl, 58: analyzeCurl, 95: analyzeCurl, 96: analyzeCurl,
+  // Wyciskanie żołnierskie i ramiona
+  20: analyzeOHP, 22: analyzeOHP, 97: analyzeOHP, 80: analyzeOHP,
+  // Brzuch
+  33: analyzePlank, 68: analyzePlank, 40: analyzePlank,
+  34: analyzeCrunch, 35: analyzeLegRaise, 36: analyzeCrunch, 67: analyzeCrunch,
+  // Cardio
+  41: analyzeBurpee, 42: analyzeSquat, 73: analyzeSquat,
+};
+
+
+const CAT_ICONS = {
+  klatka:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 4v16M18 4v16M6 12h12M3 8h3M18 8h3M3 16h3M18 16h3"/></svg>`,
+  plecy:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M5 7l7-5 7 5M5 17l7 5 7-5"/></svg>`,
+  ramiona: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 4c0 4-4 6-4 10h8c0-4-4-6-4-10z"/><path d="M9 18h6M10 21h4"/></svg>`,
+  nogi:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v8l-2 9h4l2-5 2 5h4l-2-9V3"/><path d="M8 3h8"/></svg>`,
+  brzuch:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>`,
+  cardio:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 12h4l2-8 4 16 2-8h6"/></svg>`,
+  stretch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="4" r="2"/><path d="M12 6v6l-4 4M12 12l4 4M8 14l-2 6M16 14l2 6"/></svg>`,
+};
+function getExIcon(ex) { return CAT_ICONS[ex.cat] || CAT_ICONS.cardio; }
+/* ── GŁÓWNA FUNKCJA ANALIZY ── */
+function getExerciseSignal(lm, cat) {
+  // Potrzebna dla wstecznej zgodności z pętlą główną
+  if(!currentEx) return null;
+  const analyzer = EXERCISE_ANALYZERS[currentEx.id];
+  if(!analyzer) return null;
+  const result = analyzer(lm);
+  return result ? result.signal : null;
+}
+
+function analyzeForm(lm, cat, signal) {
+  if(!lm) return { score: 0, issues: [], text: 'Ustaw się przed kamerą…', cls: '' };
+
+  // ── Sprawdź czy ćwiczenie ma dedykowany analizator ──
+  const analyzer = currentEx ? EXERCISE_ANALYZERS[currentEx.id] : null;
+
+  if(!analyzer) {
+    // Brak dedykowanego analizatora — uczciwy komunikat
+    return {
+      score: 0,
+      issues: [],
+      text: `📊 Analiza AI niedostępna dla tego ćwiczenia`,
+      cls: ''
+    };
+  }
+
+  // ── Sprawdź bufor — potrzebujemy min. 15 klatek historii ──
+  if(motionBuffer.length < 10) {
+    return { score: 0, issues: [], text: 'Kalibracja… pozostań w kadrze', cls: '' };
+  }
+
+  // ── Sprawdź ruch — plank i stretching nie wymagają ruchu ──
+  const isStaticEx = cat === 'stretch' || currentEx?.id === 33 || currentEx?.id === 40 || currentEx?.id === 68;
+  // Wywołaj bodyMoving BEZ argumentu — użyje per-ćwiczenie konfiguracji z MOTION_CFG
+  const moving = bodyMoving(isStaticEx ? 0.003 : undefined);
+
+  if(!moving && !isStaticEx) {
+    // Oblicz ile ruchu jest — daj wskazówkę jak dużo brakuje
+    const level = motionLevel();
+    const pct = Math.round(level * 100);
+    if(pct < 10) {
+      return { score: 0, issues: [], text: 'Zacznij ćwiczenie — nie wykrywam ruchu', cls: '' };
+    } else {
+      return { score: 0, issues: [], text: `Ruch za mały (${pct}%) — wykonuj pełny zakres`, cls: 'warn' };
+    }
+  }
+
+  // ── Uruchom dedykowany analizator ──
+  const result = analyzer(lm);
+  if(!result) {
+    return { score: 0, issues: [], text: 'Ustaw się w kadrze — nie widzę ciała', cls: '' };
+  }
+
+  // ── Ogranicz wynik ──
+  const score = Math.max(0, Math.min(100, Math.round(result.score)));
+
+  // ── Buduj tekst feedbacku ──
+  let text, cls;
+  if(score >= 92) {
+    const msgs = ['Perfekcyjna technika! 🔥', 'Doskonała forma! 💪', 'Znakomite powtórzenie!'];
+    text = msgs[Math.floor(Date.now()/3000) % msgs.length];
+    cls = 'good';
+  } else if(score >= 78) {
+    text = result.issues.length ? `Popraw: ${result.issues[0]}` : 'Dobra forma!';
+    cls = 'warn';
+  } else if(score >= 55) {
+    text = result.issues.length ? result.issues[0] : 'Popraw technikę';
+    cls = 'warn';
+  } else {
+    text = result.issues.length ? `⚠️ ${result.issues[0]}` : 'Zatrzymaj się i koryguj';
+    cls = 'err';
+  }
+
+  // Dołącz fazę ruchu do tekstu (jeśli jest)
+  const displayText = result.phase ? `${text}  [${result.phase}]` : text;
+
+  return { score, issues: result.issues.slice(0,3), text: displayText, cls };
+}
+
+/* ── 5. SILNIK ANALIZY — pętla główna ── */
+function startAnalysis() {
+  const cv = document.getElementById('pose-cv');
+  const vid = document.getElementById('vid');
+
+  const resize = () => {
+    cv.width  = vid.clientWidth  || window.innerWidth;
+    cv.height = vid.clientHeight || window.innerHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  let lastSend = 0;
+  async function sendFrame(ts) {
+    if(!paused && poseDetector && vid.readyState >= 2 && ts - lastSend > 80) {
+      lastSend = ts;
+      await poseDetector.send({ image: vid });
+    }
+    rafId = requestAnimationFrame(sendFrame);
+  }
+  rafId = requestAnimationFrame(sendFrame);
+
+  let viewCheckCounter = 0;
+
+  setInterval(() => {
+    if(paused) return;
+    frameCount++;
+    const cat = currentEx?.cat || 'cardio';
+
+    if(smoothLM) {
+      // ── Detekcja widoku (co 30 klatek ~1s) ──
+      viewCheckCounter++;
+      if(viewCheckCounter % 30 === 0) {
+        detectedViewMode = detectViewMode(smoothLM);
+        const badge = document.getElementById('view-badge');
+        const hint  = document.getElementById('view-hint-txt');
+        const preferredView = getPreferredView(currentEx?.id);
+
+        badge.style.display = 'block';
+        badge.textContent   = detectedViewMode === 'side' ? 'WIDOK: BOK' : 'WIDOK: PRZÓD';
+        badge.style.color   = detectedViewMode === preferredView ? '#3dffd8' : '#ff9500';
+        badge.style.borderColor = detectedViewMode === preferredView
+          ? 'rgba(61,255,216,.35)' : 'rgba(255,149,0,.35)';
+        badge.style.background  = detectedViewMode === preferredView
+          ? 'rgba(61,255,216,.12)' : 'rgba(255,149,0,.12)';
+
+        // Wskazówka jeśli zły widok
+        if(detectedViewMode !== preferredView && motionBuffer.length > 15) {
+          hint.textContent = preferredView === 'side'
+            ? '⚠️ Obróć telefon — potrzebny widok z BOKU'
+            : '⚠️ Ustaw się frontalnie do kamery';
+        } else {
+          hint.textContent = detectedViewMode === 'side'
+            ? '📐 Widok boczny — optymalne dla tego ćwiczenia'
+            : '👁 Widok frontalny — optymalne';
+        }
+      }
+
+      pushMotionFrame(smoothLM);
+      const fb = analyzeFormWithView(smoothLM, cat, detectedViewMode);
+      updateFB(fb);
+      // Zapisuj score co 2s
+      if(fb.score > 0 && frameCount % 60 === 0) {
+        const _u = DB.getCurrentUser();
+        if(_u) {
+          const _s = _u.aiScores||[]; _s.push(fb.score);
+          if(_s.length > 100) _s.shift();
+          DB.updateCurrentUser({aiScores:_s});
+        }
+      }
+
+      const activeJoints = currentEx ? (EXERCISE_ANALYZERS[currentEx.id] ? getActiveJoints(cat) : KEY_JOINTS) : KEY_JOINTS;
+      renderSkeleton(cv, smoothLM, fb.score, null, activeJoints);
+
+    } else {
+      updateFB({ score: 0, issues: [], text: 'Ustaw się przed kamerą…', cls: '' });
+      renderSkeleton(cv, null, 0, null, KEY_JOINTS);
+    }
+  }, 33);
+}
+
+// Wrapper który przekazuje viewMode do analyzeForm i dodaje ostrzeżenie o złym widoku
+function analyzeFormWithView(lm, cat, viewMode) {
+  const fb = analyzeForm(lm, cat, null);
+  const preferredView = getPreferredView(currentEx?.id);
+
+  // Jeśli zły widok i ćwiczenie ma analizator — dodaj ostrzeżenie do issów
+  if(preferredView === 'side' && viewMode === 'front' && fb.score > 0) {
+    fb.issues = ['Obróć telefon — potrzebny widok z BOKU', ...fb.issues].slice(0,3);
+    fb.score  = Math.min(fb.score, 60); // ogranicz wynik przy złym widoku
+    fb.cls    = 'warn';
+  } else if(preferredView === 'front' && viewMode === 'side' && fb.score > 0) {
+    fb.issues = ['Ustaw się frontalnie do kamery', ...fb.issues].slice(0,3);
+    fb.score  = Math.min(fb.score, 70);
+    fb.cls    = 'warn';
+  }
+  return fb;
+}
+
+function getActiveJoints(cat) {
+  const map = {
+    nogi:    new Set([LM.L_HIP,LM.R_HIP,LM.L_KNEE,LM.R_KNEE,LM.L_ANKLE,LM.R_ANKLE]),
+    ramiona: new Set([LM.L_SHOULDER,LM.R_SHOULDER,LM.L_ELBOW,LM.R_ELBOW,LM.L_WRIST,LM.R_WRIST]),
+    klatka:  new Set([LM.L_SHOULDER,LM.R_SHOULDER,LM.L_ELBOW,LM.R_ELBOW,LM.L_WRIST,LM.R_WRIST]),
+    plecy:   new Set([LM.L_SHOULDER,LM.R_SHOULDER,LM.L_ELBOW,LM.R_ELBOW,LM.L_WRIST,LM.R_WRIST,LM.L_HIP,LM.R_HIP]),
+    brzuch:  new Set([LM.L_SHOULDER,LM.R_SHOULDER,LM.L_HIP,LM.R_HIP,LM.L_KNEE,LM.R_KNEE]),
+  };
+  return map[cat] || KEY_JOINTS;
+}
+
+function updateFB(fb){
+  const sn=document.getElementById('score-n'),sc=document.getElementById('score-fill'),ft=document.getElementById('fb-text'),ic=document.getElementById('iss-chips');
+  sn.textContent=fb.score||'—';
+  const off=fb.score?201-(fb.score/100)*201:201;
+  sc.style.strokeDashoffset=off;
+  sc.style.stroke=fb.score>=85?'#c49b50':fb.score>=65?'#ff9500':'#ff4d4d';
+  ft.className='fb-text'+(fb.cls?' '+fb.cls:'');
+  ft.textContent=fb.text;
+  ic.innerHTML=fb.issues.map(i=>`<span class="iss">${i}</span>`).join('');
+  // Save score
+  if(fb.score>0&&frameCount%60===0){const u=DB.getCurrentUser();if(u){const s=u.aiScores||[];s.push(fb.score);if(s.length>100)s.shift();DB.updateCurrentUser({aiScores:s});}}
+}
+
+function renderSkeleton(cv, lm, score, signal, activeJointsArg) {
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if(!lm) return;
+
+  const W = cv.width, H = cv.height;
+  const px = i => [(1 - lm[i].x) * W, lm[i].y * H];
+  const vis = i => lm[i] && lm[i].visibility > 0.4;
+
+  const moving = bodyMoving();
+  const color     = score >= 85 ? '#c49b50' : score >= 65 ? '#ff9500' : score > 0 ? '#ff4d4d' : '#444';
+  const colorDim  = color + '66';
+  const glow      = score >= 85 ? 'rgba(232,255,61,.35)' : score >= 65 ? 'rgba(255,149,0,.35)' : score > 0 ? 'rgba(255,77,77,.35)' : 'rgba(60,60,60,.2)';
+
+  // activeJointsArg może być Set lub string (cat) — normalizuj
+  const active = (activeJointsArg instanceof Set) ? activeJointsArg : KEY_JOINTS;
+
+  ctx.save();
+
+  // ── Rysuj kości ──
+  CONNECTIONS.forEach(([a, b]) => {
+    if(!vis(a) || !vis(b)) return;
+    const [ax, ay] = px(a), [bx, by] = px(b);
+    const isActive = active.has(a) || active.has(b);
+    const alpha = isActive ? Math.min(lm[a].visibility, lm[b].visibility) * 0.92 : 0.3;
+    ctx.globalAlpha = alpha;
+    ctx.shadowBlur = isActive ? 10 : 0;
+    ctx.shadowColor = glow;
+    ctx.lineWidth = isActive ? 3 : 1.5;
+    ctx.lineCap = 'round';
+    const g = ctx.createLinearGradient(ax, ay, bx, by);
+    g.addColorStop(0, isActive ? color : '#555');
+    g.addColorStop(1, isActive ? colorDim : '#333');
+    ctx.strokeStyle = g;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+  });
+
+  // ── Rysuj stawy ──
+  ctx.shadowBlur = 16;
+  lm.forEach((l, i) => {
+    if(l.visibility < 0.4) return;
+    const [x, y] = px(i);
+    const isActive = active.has(i);
+    const isKey = KEY_JOINTS.has(i);
+    const r = isActive ? 6 : (isKey ? 4 : 3);
+
+    if(isActive) {
+      // Pulsujący pierścień dla aktywnych stawów
+      ctx.globalAlpha = moving ? 0.18 : 0.08;
+      ctx.beginPath(); ctx.arc(x, y, r + 6, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+    }
+    ctx.globalAlpha = l.visibility * (isActive ? 0.95 : 0.5);
+    ctx.shadowBlur = isActive ? 14 : 0;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = isActive ? color : '#555';
+    ctx.fill();
+    if(isActive) {
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.shadowBlur = 0; ctx.fill();
+    }
+  });
+
+  // ── Głowa ──
+  if(vis(LM.NOSE) && vis(LM.L_EAR) && vis(LM.R_EAR)) {
+    const [nx, ny] = px(LM.NOSE), [lx] = px(LM.L_EAR), [rx] = px(LM.R_EAR);
+    const hr = Math.abs(rx - lx) * 0.65;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.arc(nx, ny - hr * 0.15, hr, 0, Math.PI * 2);
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    ctx.shadowBlur = 10; ctx.shadowColor = glow; ctx.stroke();
+  } else if(vis(LM.NOSE)) {
+    const [nx, ny] = px(LM.NOSE);
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.arc(nx, ny - 22, 20, 0, Math.PI * 2);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // ── Wskaźnik fazy ruchu (góra/dół) ──
+  if(moving && repState.phase !== 'idle') {
+    const phaseIcon = repState.phase === 'down' ? '↓' : '↑';
+    const phaseColor = repState.phase === 'down' ? '#ff9500' : '#c49b50';
+    ctx.globalAlpha = 0.8;
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillStyle = phaseColor;
+    ctx.shadowBlur = 10; ctx.shadowColor = phaseColor;
+    ctx.fillText(phaseIcon, W * 0.08, H * 0.45);
+  }
+
+  ctx.restore();
+}
+
+/* ═══════════════════════════════════════════════
+   PLANS SCREEN
+═══════════════════════════════════════════════ */
+function buildPlanScreen(user) {
+  const plan = PLANS[user.plan||'mass'];
+  const dayIdx = new Date().getDay();
+  const d = ((dayIdx===0?6:dayIdx-1))%7;
+  const exIds = plan.exercises[d]||[];
+  const el = document.getElementById('today-plan-h');
+  el.textContent = 'DZIEŃ '+(d+1)+' — '+plan.days[d];
+  const exEl = document.getElementById('today-plan-exs');
+  const logs = user.logs||{};
+  exEl.innerHTML = exIds.map(id=>{
+    const ex=EX.find(e=>e.id===id);
+    if(!ex) return '';
+    const done = (logs[id]||[]).some(l=>l.date===today());
+    return `<div class="plan-ex" onclick="openEx(${id})">
+      <div class="plan-ex-done ${done?'done':''}">${done?'✓':''}</div>
+      <div style="width:20px;height:20px;color:var(--accent);flex-shrink:0">${getExIcon(ex)}</div>
+      <div class="plan-ex-name">${ex.name}</div>
+      <div class="plan-ex-meta">${ex.sets}×${ex.reps}</div>
+    </div>`;
+  }).join('') || '<div style="padding:16px;text-align:center;color:var(--text3);font-size:14px">🌴 Dzień odpoczynku</div>';
+}
+
+function selectPlan(p) {
+  DB.updateCurrentUser({plan:p});
+  toast('Plan aktywowany: '+PLANS[p].name,'ok');
+  buildPlanScreen(DB.getCurrentUser());
+  document.getElementById('si-plan-txt').textContent = PLANS[p].name;
+}
+
+function goToTodayPlan() { goTo('plans'); navTo('plans', document.querySelectorAll('.ni')[1]); }
+
+/* ═══════════════════════════════════════════════
+   PROGRESS SCREEN
+═══════════════════════════════════════════════ */
+function buildProgressScreen(user) {
+  // Chart
+  const days=['Pon','Wt','Śr','Czw','Pt','Sob','Nd'];
+  const today_d = (new Date().getDay()+6)%7;
+  const vals = days.map((_,i)=>Math.floor(Math.random()*80)+10);
+  vals[today_d]=100;
+  document.getElementById('chart-bars').innerHTML=days.map((d,i)=>`<div class="chart-col"><div class="chart-bar ${i===today_d?'hi':''}" style="height:${vals[i]*0.7+6}px"></div><div class="chart-day">${d}</div></div>`).join('');
+  // Stats
+  const avgScore=user.aiScores?.length?Math.round(user.aiScores.reduce((a,b)=>a+b,0)/user.aiScores.length):0;
+  const totalReps=(user.logs?Object.values(user.logs).flat().reduce((s,l)=>s+(l.reps||0)*(l.sets||0),0):0);
+  document.getElementById('pg-total').textContent=(user.workouts||[]).length;
+  document.getElementById('pg-reps').textContent=totalReps>999?Math.round(totalReps/1000)+'k':totalReps;
+  document.getElementById('pg-score').textContent=avgScore?avgScore+'%':'—';
+  document.getElementById('pg-streak').textContent=user.streak||0;
+  // Favorites
+  const favs=user.favorites||[];
+  const favExs=EX.filter(e=>favs.includes(e.id)).slice(0,5);
+  document.getElementById('fav-list').innerHTML=favExs.length?favExs.map(ex=>`<div class="ex-card" onclick="openEx(${ex.id})"><div class="ex-em" style="color:var(--accent)">${getExIcon(ex)}</div><div class="ex-info"><div class="ex-name">${ex.name}</div><div class="ex-meta"><span class="chip ${TYPE_CHIP[ex.type]}">${TYPE_LBL[ex.type]}</span></div></div><span class="ex-arrow">›</span></div>`).join(''):'<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px">Brak ulubionych — kliknij ♡ przy ćwiczeniu</div>';
+  // PBs
+  const pbs=[];
+  Object.entries(user.logs||{}).forEach(([id,entries])=>{
+    const ex=EX.find(e=>e.id===+id);if(!ex)return;
+    const maxW=Math.max(...entries.map(l=>l.weight||0));
+    if(maxW>0)pbs.push({name:ex.name,val:maxW+'kg'});
+  });
+  document.getElementById('pb-list').innerHTML=pbs.length?pbs.slice(0,8).map(p=>`<div class="pb-item"><div class="pb-name">${p.name}</div><div class="pb-val">${p.val}</div></div>`).join(''):'<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px">Zacznij logować treningi żeby zobaczyć rekordy!</div>';
+}
+
+/* ═══════════════════════════════════════════════
+   PROFILE SCREEN
+═══════════════════════════════════════════════ */
+function buildProfileScreen(user) {
+  const av=document.getElementById('prof-av');
+  av.textContent=user.initials||'IF';av.style.background=user.avatarColor||'#c49b50';av.style.color='#000';
+  document.getElementById('prof-name').textContent=(user.name||'ATLETA').toUpperCase();
+  document.getElementById('prof-handle').textContent='@'+(user.email?.split('@')[0]||'ironform');
+  document.getElementById('pst-age').textContent=user.age||'—';
+  document.getElementById('pst-weight').textContent=user.weight||'—';
+  document.getElementById('pst-height').textContent=user.height||'—';
+  document.getElementById('pst-streak').textContent=user.streak||0;
+  // Goal chips
+  const goals=user.goals||[];
+  const goalLabels={muscle:'💪 Masa',fat:'🔥 Redukcja',strength:'⚡ Siła',cardio:'🏃 Kondycja',mobility:'🧘 Mobilność',maintain:'⚖️ Utrzymanie'};
+  document.getElementById('prof-chips').innerHTML=goals.map(g=>`<span class="chip chip-y">${goalLabels[g]||g}</span>`).join('');
+  document.getElementById('si-goal-txt').textContent=goals.map(g=>goalLabels[g]?.split(' ')[1]||g).join(', ')||'Nie ustawiono';
+  document.getElementById('si-plan-txt').textContent=PLANS[user.plan||'mass']?.name||'Brak planu';
+  const equipLabels={barbell:'Sztanga',dumbbell:'Hantle',machine:'Maszyny',kettlebell:'Kettlebells',pullup:'Drążek',bodyweight:'Bez sprzętu'};
+  document.getElementById('si-equip-txt').textContent=(user.equipment||[]).map(e=>equipLabels[e]||e).join(', ')||'Nie ustawiono';
+}
+
+/* ═══════════════════════════════════════════════
+   SHEETS
+═══════════════════════════════════════════════ */
+function openEditProfile() {
+  const user=DB.getCurrentUser();if(!user)return;
+  document.getElementById('ep-name').value=user.name||'';
+  document.getElementById('ep-email').value=user.email||'';
+  document.getElementById('ep-age').value=user.age||'';
+  document.getElementById('ep-weight').value=user.weight||'';
+  document.getElementById('ep-height').value=user.height||'';
+  // Color grid
+  const cg=document.getElementById('color-grid');
+  cg.innerHTML=AVATAR_COLORS.map(c=>`<div class="color-opt ${c===user.avatarColor?'sel':''}" style="background:${c}" onclick="selectColor('${c}')"></div>`).join('');
+  openSheet('edit-profile-overlay');
+}
+
+let selectedColor = null;
+function selectColor(c) {
+  selectedColor=c;
+  document.querySelectorAll('.color-opt').forEach(el=>el.classList.toggle('sel',el.style.background===c));
+}
+
+function saveProfile() {
+  const user=DB.getCurrentUser();if(!user)return;
+  const name=document.getElementById('ep-name').value.trim();
+  const email=document.getElementById('ep-email').value.trim().toLowerCase();
+  const age=document.getElementById('ep-age').value;
+  const weight=document.getElementById('ep-weight').value;
+  const height=document.getElementById('ep-height').value;
+  if(!name) return toast('Imię nie może być puste','err');
+  const initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  DB.updateCurrentUser({name,email,age,weight,height,initials,avatarColor:selectedColor||user.avatarColor});
+  toast('Profil zaktualizowany!','ok');
+  closeSheet('edit-profile-overlay');
+  initApp();
+}
+
+function openGoals() {
+  const user=DB.getCurrentUser();
+  const selGoals=user?.goals||[];
+  const opts=[{ic:'💪',t:'Masa mięśniowa',v:'muscle'},{ic:'🔥',t:'Spalanie tłuszczu',v:'fat'},{ic:'⚡',t:'Siła',v:'strength'},{ic:'🏃',t:'Kondycja',v:'cardio'},{ic:'🧘',t:'Mobilność',v:'mobility'},{ic:'⚖️',t:'Utrzymanie',v:'maintain'}];
+  document.getElementById('goals-options').innerHTML=opts.map(o=>`<div class="ob-option ${selGoals.includes(o.v)?'sel':''}" onclick="toggleGoal('${o.v}',this)"><div class="ob-option-ic">${o.ic}</div><div class="ob-option-txt"><h4>${o.t}</h4></div><div class="ob-check">${selGoals.includes(o.v)?'✓':''}</div></div>`).join('');
+  openSheet('goals-overlay');
+}
+
+function toggleGoal(v, el) {
+  const user=DB.getCurrentUser();if(!user)return;
+  const goals=user.goals||[];
+  const idx=goals.indexOf(v);if(idx>-1)goals.splice(idx,1);else goals.push(v);
+  DB.updateCurrentUser({goals});
+  el.classList.toggle('sel',goals.includes(v));
+  el.querySelector('.ob-check').textContent=goals.includes(v)?'✓':'';
+}
+
+function saveGoals() { toast('Cele zapisane!','ok'); closeSheet('goals-overlay'); buildProfileScreen(DB.getCurrentUser()); }
+
+function openEquipment() {
+  const user=DB.getCurrentUser();
+  const selEq=user?.equipment||[];
+  const opts=[{ic:'🏋️',t:'Sztanga',v:'barbell'},{ic:'🥊',t:'Hantle',v:'dumbbell'},{ic:'🔩',t:'Maszyny',v:'machine'},{ic:'🔔',t:'Kettlebells',v:'kettlebell'},{ic:'⬆️',t:'Drążek',v:'pullup'},{ic:'🏠',t:'Bez sprzętu',v:'bodyweight'}];
+  document.getElementById('equip-options').innerHTML=opts.map(o=>`<div class="ob-grid-item ${selEq.includes(o.v)?'sel':''}" onclick="toggleEquip('${o.v}',this)"><div class="ic">${o.ic}</div><h4>${o.t}</h4></div>`).join('');
+  openSheet('equip-overlay');
+}
+
+function toggleEquip(v, el) {
+  const user=DB.getCurrentUser();if(!user)return;
+  const eq=user.equipment||[];
+  const idx=eq.indexOf(v);if(idx>-1)eq.splice(idx,1);else eq.push(v);
+  DB.updateCurrentUser({equipment:eq});
+  el.classList.toggle('sel',eq.includes(v));
+}
+
+function saveEquipment() { toast('Sprzęt zapisany!','ok'); closeSheet('equip-overlay'); buildProfileScreen(DB.getCurrentUser()); }
+
+function openSheet(id) { document.getElementById(id).classList.add('show'); }
+function closeSheet(id) { document.getElementById(id).classList.remove('show'); }
+
+function openPlanSelect() { goTo('plans'); navTo('plans', document.querySelectorAll('.ni')[1]); closeSheet('edit-profile-overlay'); }
+function openNotifSettings() { toast('Powiadomienia — wkrótce!','ok'); }
+function toggleNotif(e) { e.stopPropagation(); document.getElementById('notif-toggle').classList.toggle('on'); }
+function toggleDarkMode() { toast('Ciemny motyw jest zawsze aktywny 😎','ok'); }
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+let currentScreen = 'auth';
+const SCREENS_WITH_NAV = ['home','plans','progress','profile-screen'];
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  currentScreen = id;
+}
+
+function goBack() { goTo(prevScreen||'home'); }
+
+function navTo(id, el) {
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll('.bnav .ni').forEach(n=>{ if(n.textContent.includes(el.textContent)) n.classList.add('on'); });
+  el.classList.add('on');
+  goTo(id);
+  if(id==='progress') { buildProgressScreen(DB.getCurrentUser()); }
+  if(id==='profile-screen') { buildProfileScreen(DB.getCurrentUser()); }
+}
+
+/* ═══════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════ */
+function today() { return new Date().toISOString().split('T')[0]; }
+
+let toastTimer;
+function toast(msg, type='ok') {
+  clearTimeout(toastTimer);
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`show ${type}`;
+  toastTimer=setTimeout(()=>t.className='',2500);
+}
+
+function buildAuthBars() {
+  const el=document.getElementById('auth-bars');
+  if(!el)return;
+  const heights=[20,35,55,40,28,48,32,60,25,42,38,56,30,45,22];
+  el.innerHTML=heights.map(h=>`<div class="auth-bar" style="height:${h}%"></div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   SERVICE WORKER
+═══════════════════════════════════════════════ */
+if('serviceWorker' in navigator) {
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').then(()=>{}).catch(()=>{});
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   BOOT — Firebase
+═══════════════════════════════════════════════ */
+(async function boot() {
+  buildAuthBars();
+  // Pokaż splash loading zanim Firebase się załaduje
+  goTo('auth');
+
+  // Załaduj Firebase SDK
+  try {
+    await loadFirebase();
+  } catch(e) {
+    toast('Błąd połączenia z serwerem','err');
+    return;
+  }
+
+  // Nasłuchuj zmiany stanu auth — to jest "serce" całego systemu
+  fbAuth.onAuthStateChanged(async (firebaseUser) => {
+    if(firebaseUser) {
+      // Użytkownik zalogowany — pobierz dane i idź do aplikacji
+      await afterLogin(firebaseUser);
+    } else {
+      // Nikt nie zalogowany — pokaż ekran auth
+      _currentUser = null;
+      _userData    = null;
+      setAuthLoading(false);
+      goTo('auth');
+    }
+  });
+})();
+</script>
+</body>
+</html>
